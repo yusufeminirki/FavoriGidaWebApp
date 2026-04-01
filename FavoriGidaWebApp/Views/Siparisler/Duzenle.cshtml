@@ -1,0 +1,204 @@
+﻿@model FavoriGidaWebApp.Models.SiparisModel
+@{
+    ViewBag.Title = "Sipariş Düzenle";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<div style="display:flex; justify-content:center; align-items:flex-start; min-height:80vh; padding-top:30px; padding-bottom:30px;">
+    <div style="background:#fff; padding:35px; border-radius:14px; box-shadow:0 4px 18px rgba(0,0,0,0.12); width:100%; max-width:900px;">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 style="color:#b71c1c; font-weight:bold; margin:0;">
+                Sipariş Düzenleme: @Model.SiparisNo
+            </h2>
+            <a href="@Url.Action("Index", "Siparisler")" class="btn btn-secondary btn-sm">🔙 Listeye Dön</a>
+        </div>
+
+        <form id="duzenleFormu">
+            <input type="hidden" name="SiparisNo" value="@Model.SiparisNo" />
+
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    <label>Sipariş Türü</label>
+                    <select id="SiparisTuru" name="SiparisTuru" class="form-control" required>
+                        <option value="Un">Un</option>
+                        <option value="Kalite">Kalite</option>
+                        <option value="Ambalaj">Ambalaj</option>
+                        <option value="Saha">Saha</option>
+                    </select>
+                </div>
+                <div class="col-md-6 form-group">
+                    <label>Sipariş Tarihi</label>
+                    <input type="date" name="SiparisTarihi" class="form-control" required value="@Model.SiparisTarihi.ToString("yyyy-MM-dd")" />
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    <label>BS Adı</label>
+                    <select name="BSAdi" id="BSAdi" class="form-control" required>
+                        <option value="" disabled>Seçiniz...</option>
+                        @if (ViewBag.BSList != null)
+                        {
+                            foreach (var item in (List<SelectListItem>)ViewBag.BSList)
+                            {
+                                <option value="@item.Value">@item.Text</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-6 form-group">
+                    <label>Un Sorumluları</label>
+                    <select name="UnSorumlulari" id="UnSorumlulari" class="form-control" required>
+                        <option value="" disabled>Seçiniz...</option>
+                        @if (ViewBag.UnSorumlulari != null)
+                        {
+                            foreach (var item in (List<SelectListItem>)ViewBag.UnSorumlulari)
+                            {
+                                <option value="@item.Value">@item.Text</option>
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    <label>Adres</label>
+                    <input type="text" name="Adres" class="form-control" value="@Model.Adres" />
+                </div>
+                <div class="col-md-6 form-group">
+                    <label>Netsis Stok Karşılığı</label>
+                    <select name="NetsisStokKarsiligi" id="NetsisStokKarsiligi" class="form-control">
+                        <option value="">Seçiniz</option>
+                        <option value="Netsis Stok 1">Netsis Stok 1</option>
+                        <option value="Netsis Stok 2">Netsis Stok 2</option>
+                        <option value="Netsis Stok 3">Netsis Stok 3</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <label>Üretici Adı</label>
+                    <select name="UreticiAdi" id="ureticiDropdown" class="form-control select2" required>
+                        <option value=""></option> @if (ViewBag.Ureticiler != null)
+                        {
+                            foreach (var item in (List<SelectListItem>)ViewBag.Ureticiler)
+                            {
+                                <option value="@item.Value">@item.Text</option>
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    <label>Alış Fiyatı</label>
+                    <input type="number" step="0.01" name="AlisFiyati" class="form-control" id="alisFiyat" value="@Model.AlisFiyati.ToString("0.00").Replace(",", ".")" required />
+                </div>
+                <div class="col-md-6 form-group">
+                    <label>Satış Fiyatı</label>
+                    <input type="number" step="0.01" name="SatisFiyati" class="form-control" id="satisFiyat" value="@Model.SatisFiyati.ToString("0.00").Replace(",", ".")" required />
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    <label>Miktar (Çuval)</label>
+                    <input type="number" step="1" name="Miktar" class="form-control" id="miktar" value="@Model.Miktar" required />
+                </div>
+                <div class="col-md-6 form-group">
+                    <label>Vade</label>
+                    <select name="Vade" id="Vade" class="form-control">
+                        <option value="Peşin">Peşin</option>
+                        <option value="Ocak">Ocak</option>
+                        <option value="Aralık">Aralık</option>
+                    </select>
+                </div>
+            </div>
+
+            <hr />
+            <div class="row" style="background:#fff3cd; padding:15px; border-radius:8px;">
+                <div class="col-md-4 form-group">
+                    <label class="text-danger font-weight-bold">Sipariş Durumu</label>
+                    <select name="Durum" id="Durum" class="form-control font-weight-bold text-primary">
+                        <option value="Bekliyor">⏳ Bekliyor</option>
+                        <option value="Parası Alındı">💸 Parası Alındı</option>
+                        <option value="Yolda">🚚 Yolda</option>
+                        <option value="Tamamlandı">✅ Tamamlandı</option>
+                        <option value="İptal">❌ İptal</option>
+                    </select>
+                </div>
+                <div class="col-md-8 form-group">
+                    <label class="text-danger font-weight-bold">Özel Sipariş Notu</label>
+                    <input type="text" name="SiparisNotu" class="form-control" value="@Model.SiparisNotu" placeholder="Varsa nota ekle..." />
+                </div>
+            </div>
+
+            <div style="text-align:center; margin-top:30px;">
+                <button type="submit" class="btn btn-success" style="padding:10px 35px; font-weight:600; border-radius:8px;">
+                    💾 Değişiklikleri Kaydet
+                </button>
+            </div>
+
+            <div id="basariliBildirim" style="position: fixed; top: -100px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #43a047, #2e7d32); color: #fff; padding: 16px 32px; border-radius: 50px; z-index: 9999; transition: all 0.5s;">
+                <span id="bildirimMetni"></span>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            // Select2'yi başlat
+            $('#ureticiDropdown').select2({ width: '100%', placeholder: "Üretici arayın veya seçin..." });
+
+            // C# modelinden gelen değerleri DROPDOWN'LARA OTOMATİK SEÇTİRİYORUZ
+            $('#SiparisTuru').val('@Model.SiparisTuru');
+            $('#BSAdi').val('@Html.Raw(Model.BSAdi)');
+            $('#UnSorumlulari').val('@Html.Raw(Model.UnSorumlulari)');
+            $('#NetsisStokKarsiligi').val('@Html.Raw(Model.NetsisStokKarsiligi)');
+            $('#ureticiDropdown').val('@Html.Raw(Model.UreticiAdi)').trigger('change'); // Select2 için trigger gerekir
+            $('#Vade').val('@Html.Raw(Model.Vade)');
+            $('#Durum').val('@Html.Raw(Model.Durum)');
+        });
+
+        // Form Submit Edilince AJAX ile Controller'daki (Guncelle) Metoduna Gitsin
+        document.getElementById('duzenleFormu').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            var btn = this.querySelector('button[type="submit"]');
+            btn.disabled = true; btn.innerText = 'Kaydediliyor...';
+
+            var formData = new FormData(this);
+
+            fetch('@Url.Action("Guncelle", "Siparisler")', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                var bildirim = document.getElementById('basariliBildirim');
+                document.getElementById('bildirimMetni').innerText = data.mesaj;
+
+                if (data.basarili) {
+                    bildirim.style.background = "#2e7d32";
+                    bildirim.style.top = '30px';
+                    setTimeout(function() { window.location.href = '@Url.Action("Index", "Siparisler")'; }, 1500); // 1.5 sn sonra listeye geri dön
+                } else {
+                    bildirim.style.background = "#c62828";
+                    bildirim.style.top = '30px';
+                    setTimeout(function() { bildirim.style.top = '-100px'; btn.disabled = false; btn.innerText = '💾 Değişiklikleri Kaydet'; }, 3000);
+                }
+            })
+            .catch(error => { alert("Sunucu hatası!"); btn.disabled = false; });
+        });
+    </script>
+}

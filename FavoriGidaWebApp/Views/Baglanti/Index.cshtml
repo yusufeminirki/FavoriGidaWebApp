@@ -1,0 +1,123 @@
+﻿@{
+    ViewBag.Title = "Bağlantı Sayfası";
+}
+
+<div id="basariliBildirim" style="position: fixed; top: -100px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #43a047, #2e7d32); color: #fff; padding: 16px 32px; border-radius: 50px; box-shadow: 0 10px 25px rgba(46, 125, 50, 0.4); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 16px; font-weight: 600; z-index: 9999; display: flex; align-items: center; gap: 12px; transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+    <span id="bildirimMetni"></span>
+</div>
+
+<div style="display:flex; justify-content:center; align-items:center; min-height:75vh;">
+    <div style="background:#fff; padding:35px; border-radius:12px; box-shadow:0 4px 16px rgba(0,0,0,0.12); width:100%; max-width:500px;">
+
+        <h2 style="text-align:center; margin-bottom:25px; color:#b71c1c; font-weight:bold;">
+            Bağlantı Ekranı
+        </h2>
+
+        <form id="kayitFormu">
+            <div class="form-group">
+                <label>Un Firması</label>
+                <input type="text" name="UnFirmasi" class="form-control" placeholder="Firma giriniz" required />
+            </div>
+
+            <div class="form-group">
+                <label>Un Stok</label>
+                <input type="text" name="UnStok" class="form-control" placeholder="Stok bilgisi giriniz" required />
+            </div>
+
+            <div class="form-group">
+                <label>Adet</label>
+                <input type="number" name="Adet" class="form-control" placeholder="Adet giriniz" required />
+            </div>
+
+            <div class="form-group">
+                <label>Fiyatı</label>
+                <input type="number" name="Fiyati" step="0.01" class="form-control" placeholder="Fiyat giriniz" required />
+            </div>
+
+            <div class="form-group">
+                <label>Tarihi</label>
+                <input type="date" name="Tarihi" class="form-control" required />
+            </div>
+
+            <div style="text-align:center; margin-top:20px;">
+                <button type="submit" class="btn btn-danger" style="padding:10px 30px; font-weight:600;">
+                    Kaydet
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.getElementById('kayitFormu').addEventListener('submit', function(e) {
+        // 1. Formun sayfayı otomatik yenilemesini kesin olarak durduruyoruz!
+        e.preventDefault();
+
+        // --- YENİ EKLENEN KISIM: BUTONU KİLİTLE ---
+        var submitButton = this.querySelector('button[type="submit"]');
+        submitButton.disabled = true; // Butonu tıklanamaz hale getir
+        submitButton.innerText = 'Kaydediliyor...'; // Kullanıcıya işlem yapıldığını hissettir
+        submitButton.style.opacity = '0.7'; // Hafif soluklaştır
+        // ------------------------------------------
+
+        // 2. Formdaki verileri paketliyoruz
+        var formData = new FormData(this);
+
+        // 3. Arka planda veriyi Controller'a yolluyoruz
+        fetch('@Url.Action("Index", "Baglanti")', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            var bildirim = document.getElementById('basariliBildirim');
+            var bildirimMetni = document.getElementById('bildirimMetni');
+
+            if (data.basarili) {
+                // Kayıt başarılıysa metni yaz ve animasyonla indir
+                bildirimMetni.innerText = data.mesaj;
+                bildirim.style.background = "linear-gradient(135deg, #43a047, #2e7d32)";
+                bildirim.style.top = '30px';
+
+                // 1.5 saniye ekranda tut, sonra yukarı çek
+                setTimeout(function() {
+                    bildirim.style.top = '-100px';
+                }, 1500);
+
+                // Yukarı çekilme animasyonu bitince (2.saniyede) sayfayı yenile
+                setTimeout(function () {
+                    window.location.reload();
+                }, 2000);
+
+                // Not: Başarılı olunca butonu geri açmamıza gerek yok, sayfa yenilenecek zaten.
+
+            } else {
+                // Hata varsa kırmızı bildirim göster
+                bildirimMetni.innerText = data.mesaj;
+                bildirim.style.background = "linear-gradient(135deg, #e53935, #c62828)";
+                bildirim.style.top = '30px';
+
+                // --- YENİ EKLENEN KISIM: HATA VARSA BUTONU GERİ AÇ ---
+                submitButton.disabled = false;
+                submitButton.innerText = 'Kaydet';
+                submitButton.style.opacity = '1';
+                // -----------------------------------------------------
+
+                // Hata mesajı 3 saniye sonra kaybolsun
+                setTimeout(function() {
+                    bildirim.style.top = '-100px';
+                }, 3000);
+            }
+        })
+        .catch(error => {
+            // Sunucu çökerse veya internet giderse de butonu geri açalım
+            submitButton.disabled = false;
+            submitButton.innerText = 'Kaydet';
+            submitButton.style.opacity = '1';
+            alert("Bir bağlantı hatası oluştu!");
+        });
+    });
+</script>

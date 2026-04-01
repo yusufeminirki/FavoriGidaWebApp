@@ -1,0 +1,341 @@
+﻿@model List<FavoriGidaWebApp.Models.SiparisModel>
+@{
+    ViewBag.Title = "Sipariş Yönetimi";
+}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap4.min.css">
+
+<style>
+    body {
+        background-color: #f4f7f6;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .card {
+        border: none;
+        border-radius: 15px;
+        overflow: hidden;
+    }
+
+    .card-header {
+        background: linear-gradient(135deg, #d32f2f 0%, #b71c1c 100%);
+        padding: 1.5rem;
+    }
+
+    /* Tablo Tasarımı */
+    #siparisTablosu {
+        border-collapse: separate;
+        border-spacing: 0 10px;
+        background-color: transparent !important;
+        border: none !important;
+    }
+
+        #siparisTablosu thead th {
+            background-color: transparent;
+            border: none;
+            color: #555;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        #siparisTablosu tbody tr {
+            background-color: #ffffff;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border-radius: 10px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+            #siparisTablosu tbody tr:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+                background-color: #fff !important;
+            }
+
+        #siparisTablosu td {
+            border: none;
+            padding: 1.2rem;
+            vertical-align: middle !important;
+        }
+
+            #siparisTablosu td:first-child {
+                border-radius: 10px 0 0 10px;
+            }
+
+            #siparisTablosu td:last-child {
+                border-radius: 0 10px 10px 0;
+            }
+
+    /* Custom Elements */
+    .sip-no {
+        color: #b71c1c;
+        font-weight: 800;
+        font-size: 1.1rem;
+    }
+
+    .durum-select {
+        border: 2px solid #eee;
+        border-radius: 10px;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+        .durum-select:focus {
+            border-color: #b71c1c;
+            box-shadow: none;
+        }
+
+    .not-input {
+        border: 1px solid #eee;
+        border-radius: 8px;
+        background-color: #fafafa;
+        transition: all 0.3s;
+    }
+
+        .not-input:focus {
+            background-color: #fff;
+            border-color: #b71c1c;
+            box-shadow: 0 0 0 0.2rem rgba(183, 28, 28, 0.1);
+        }
+
+    .btn-kaydet {
+        background: #2e7d32;
+        border: none;
+        color: white;
+        padding: 8px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        box-shadow: 0 4px 6px rgba(46, 125, 50, 0.2);
+    }
+
+        .btn-kaydet:hover {
+            background: #1b5e20;
+            box-shadow: 0 6px 12px rgba(46, 125, 50, 0.3);
+            transform: scale(1.05);
+        }
+
+    /* Durum Renkleri (Badge Efekti) */
+    .status-badge {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        display: inline-block;
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="card shadow-lg">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="text-white mb-0">
+                <i class="fas fa-boxes-stacked mr-2"></i> Sipariş Yönetim Merkezi
+            </h3>
+            <span class="badge badge-light p-2">Toplam: @(Model?.Count ?? 0) Kayıt</span>
+        </div>
+
+        <div class="card-body p-4">
+            <table id="siparisTablosu" class="table w-100">
+                <thead>
+                    <tr>
+                        <th>Sipariş Bilgisi</th>
+                        <th>Tarih / Tür</th>
+                        <th>Üretici Firma</th>
+                        <th>Miktar / Fiyat</th>
+                        <th>Durum Yönetimi</th>
+                        <th>Sipariş Notu</th>
+                        <th class="text-center">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null)
+                    {
+                        foreach (var s in Model)
+                        {
+                            <tr id="satir-@s.SiparisNo">
+                                <td>
+                                    <div class="sip-no">@s.SiparisNo</div>
+                                    <small class="text-muted"><i class="far fa-clock mr-1"></i>@(s.SonDegistirmeTarihi.HasValue ? s.SonDegistirmeTarihi.Value.ToString("dd.MM HH:mm") : "İşlem Yok")</small>
+                                </td>
+
+                                <td>
+                                    <div class="font-weight-bold text-dark">@s.SiparisTarihi.ToString("dd.MM.yyyy")</div>
+                                    <span class="badge badge-pill badge-danger mt-1">@s.SiparisTuru</span>
+                                </td>
+                                <td class="text-muted font-weight-bold">
+                                    <i class="fas fa-industry mr-1"></i> @s.UreticiAdi
+                                </td>
+                                <td>
+                                    <div class="text-dark font-weight-bold">@s.Miktar Çuval</div>
+                                    <div class="text-success small font-weight-bold">@s.SatisFiyati.ToString("C2")</div>
+                                </td>
+                                <td>
+                                    <select class="form-control durum-select" id="durum-@s.SiparisNo">
+                                        <option value="Bekliyor" @(s.Durum == "Bekliyor" ? "selected" : "")>⏳ Bekliyor</option>
+                                        <option value="Parası Alındı" @(s.Durum == "Parası Alındı" ? "selected" : "")>💸 Parası Alındı</option>
+                                        <option value="Yolda" @(s.Durum == "Yolda" ? "selected" : "")>🚚 Yolda</option>
+                                        <option value="Tamamlandı" @(s.Durum == "Tamamlandı" ? "selected" : "")>✅ Tamamlandı</option>
+                                        <option value="İptal" @(s.Durum == "İptal" ? "selected" : "")>❌ İptal</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <input type="text" class="form-control not-input" id="not-@s.SiparisNo" value="@s.SiparisNotu" placeholder="Notunuzu buraya yazın...">
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group">
+                                        <button class="btn btn-kaydet" onclick="satirGuncelle('@s.SiparisNo')" title="Kaydet">
+                                            <i class="fas fa-save"></i>
+                                        </button>
+
+                                        <button class="btn btn-info btn-sm ml-1" style="border-radius:10px;" onclick="pdfUret('@s.SiparisNo', 'favori')" title="Favori PDF (Tam Liste)">
+                                            <i class="fas fa-file-pdf"></i> F
+                                        </button>
+
+                                        <button class="btn btn-warning btn-sm ml-1" style="border-radius:10px;" onclick="pdfUret('@s.SiparisNo', 'firin')" title="Fırıncı PDF (Özet)">
+                                            <i class="fas fa-bread-slice"></i> B
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+                    </table>
+                </div>
+    </div>
+</div>
+
+<div id="toastBildirim" style="position: fixed; top: -100px; right: 20px; background: #28a745; color: #fff; padding: 15px 30px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); font-weight: 700; z-index: 9999; transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55); display: flex; align-items: center; gap: 10px;">
+    <i class="fas fa-check-circle fa-lg"></i>
+    <span id="toastMetni">İşlem Başarılı!</span>
+</div>
+
+@section scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap4.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            $('#siparisTablosu').DataTable({
+                "language": { "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/tr.json" },
+                "order": [[ 0, "desc" ]],
+                "pageLength": 10,
+                "drawCallback": function() {
+                    $('.dataTables_paginate > .pagination').addClass('pagination-rounded');
+                }
+            });
+        });
+
+        function satirGuncelle(siparisNo) {
+            var durumDegeri = $('#durum-' + siparisNo).val();
+            var notDegeri = $('#not-' + siparisNo).val();
+            var btn = $('#satir-' + siparisNo + ' .btn-kaydet');
+
+            btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i>');
+
+            $.ajax({
+                url: '@Url.Action("Guncelle", "Siparisler")',
+                type: 'POST',
+                data: { siparisNo: siparisNo, durum: durumDegeri, not: notDegeri },
+                success: function(response) {
+                    if (response.basarili) {
+                        var toast = $('#toastBildirim');
+                        $('#toastMetni').text(siparisNo + ' nolu sipariş güncellendi!');
+                        toast.css('top', '30px');
+                        setTimeout(function() { toast.css('top', '-100px'); }, 3000);
+                    } else {
+                        alert("Hata: " + response.mesaj);
+                    }
+                    btn.prop('disabled', false).html('<i class="fas fa-save mr-2"></i> Kaydet');
+                },
+                error: function() {
+                    alert("Sunucuya bağlanırken hata oluştu!");
+                    btn.prop('disabled', false).html('<i class="fas fa-save mr-2"></i> Kaydet');
+                }
+            });
+        }
+
+        //////////////////
+        function pdfUret(siparisNo, tip) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            // O satırdaki verileri topluyoruz (Tablodaki hücrelerden çekiyoruz)
+            const satir = $('#satir-' + siparisNo);
+            const tarih = satir.find('td:eq(1)').text().trim();
+            const tur = satir.find('.badge').text().trim();
+            const uretici = satir.find('td:eq(2)').text().trim();
+            const miktar = satir.find('b').first().text().trim(); // "100 Çuval"
+            const satisFiyati = satir.find('small').text().trim(); // Satış fiyatı
+            const durum = $('#durum-' + siparisNo).val();
+            const not = $('#not-' + siparisNo).val();
+
+            // PDF Başlık Ayarı
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(18);
+            doc.setTextColor(183, 28, 28); // Kırmızı renk
+            doc.text("FAVORI GIDA - SIPARIS FORMU", 105, 20, { align: "center" });
+
+            doc.setFontSize(10);
+            doc.setTextColor(100);
+            doc.text("Siparis No: " + siparisNo, 15, 30);
+            doc.text("Tarih: " + tarih, 15, 35);
+            doc.text("Basim Tarihi: " + new Date().toLocaleString('tr-TR'), 15, 40);
+
+            // Tablo Verilerini Hazırla
+            let sutunlar = [];
+            let veriler = [];
+
+            if (tip === 'favori') {
+                // Favori PDF: Her şey var
+                sutunlar = ["Açıklama", "Detay"];
+                veriler = [
+                    ["Sipariş Türü", tur],
+                    ["Üretici Firma", uretici],
+                    ["Miktar", miktar],
+                    ["Satış Fiyatı", satisFiyati],
+                    ["Durum", durum],
+                    ["Özel Not", not || "Yok"]
+                ];
+            } else {
+                // Fırıncı PDF: Kâr marjı, alış vs. gizli
+                sutunlar = ["Sipariş Detayı", "Bilgi"];
+                veriler = [
+                    ["Ürün", tur + " Siparişi"],
+                    ["Miktar", miktar],
+                    ["Birim Fiyat", satisFiyati],
+                    ["Teslimat Adresi", "Kayıtlı Adres"], // İstersen adresi de değişkene atayıp buraya basabilirsin
+                    ["Notlar", not || "-"]
+                ];
+            }
+
+            // Tabloyu Oluştur
+            doc.autoTable({
+                startY: 50,
+                head: [sutunlar],
+                body: veriler,
+                theme: 'striped',
+                headStyles: { fillColor: [183, 28, 28] }, // Başlık kırmızı
+                styles: { font: "helvetica", fontSize: 11 }
+            });
+
+            // Alt Bilgi
+            let finalY = doc.lastAutoTable.finalY;
+            doc.setFontSize(9);
+            doc.text("Bu belge sistem tarafindan otomatik uretilmistir.", 15, finalY + 10);
+
+            if (tip === 'firin') {
+                doc.setFont("helvetica", "italic");
+                doc.text("Afiyet olsun - Favori Gida", 15, finalY + 20);
+            }
+
+            // Dosyayı İndir
+            doc.save(`Siparis_${siparisNo}_${tip}.pdf`);
+        }
+    </script>
+}
