@@ -11,6 +11,7 @@ namespace FavoriGidaWebApp.Controllers
     public class BaglantiController : Controller
     {
         string connStr = "Data Source=YUSUF;Initial Catalog=FavoriGida;Integrated Security=True;";
+        //   string connStr = "Server=RAPOR;Database=FVRRAPORDB_yedek;User Id=DATAUP;Password=dataset01;Encrypt=True;TrustServerCertificate=True;";
 
         [HttpGet]
         public ActionResult Index()
@@ -22,7 +23,8 @@ namespace FavoriGidaWebApp.Controllers
         {
             if (ModelState.IsValid)
             {
-                string connStr = "Data Source=YUSUF;Initial Catalog=FavoriGida;Integrated Security=True;";
+                //string connStr = "Data Source=YUSUF;Initial Catalog=FavoriGida;Integrated Security=True;";
+                string connStr = "Server=RAPOR;Database=FVRRAPORDB_yedek;User Id=DATAUP;Password=dataset01;Encrypt=True;TrustServerCertificate=True;";
                 using (SqlConnection con = new SqlConnection(connStr))
                 {
                     string query = "INSERT INTO TBLBaglanti (UnFirmasi, UnStok, Adet, Fiyati, Tarihi) VALUES (@UnFirmasi, @UnStok, @Adet, @Fiyati, @Tarihi)";

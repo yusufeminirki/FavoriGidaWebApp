@@ -3,13 +3,11 @@
 }
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
-
 <div style="display:flex; justify-content:center; align-items:flex-start; min-height:80vh; padding-top:30px; padding-bottom:30px;">
     <div style="background:#fff; padding:35px; border-radius:14px; box-shadow:0 4px 18px rgba(0,0,0,0.12); width:100%; max-width:900px;">
         <h2 style="text-align:center; margin-bottom:30px; color:#b71c1c; font-weight:bold;">
             Sipariş Ekranı
         </h2>
-        
         <form id="kayitFormu">
             <div class="row">
                 <div class="col-md-6 form-group">
@@ -23,23 +21,21 @@
                     </select>
                 </div>
                 <div class="col-md-6 form-group">
-                    <label>Sipariş No</label>
+                    <label>Sipariş Numarası</label>
                     <input type="text" id="siparisNoGoster" class="form-control" disabled placeholder="Otomatik atanacak..." />
                     <input type="hidden" id="siparisNoGizli" name="SiparisNo" />
                 </div>
             </div>
-
             <div class="row">
                 <div class="col-md-6 form-group">
                     <label>Sipariş Tarihi</label>
-                    <input type="date" name="SiparisTarihi" class="form-control" required />
+                    <input type="date" name="SiparisTarihi" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-dd")" readonly required />
                 </div>
                 <div class="col-md-6 form-group">
-                    <label>BS Adı</label>
+                    <label>Sipariş Verenin Adı</label>
                     @Html.DropDownList("BSAdi", (List<SelectListItem>)ViewBag.BSList, new { @class = "form-control", required = "required" })
                 </div>
             </div>
-
             <div class="row">
                 <div class="col-md-6 form-group">
                     <label>Un Sorumluları</label>
@@ -55,95 +51,138 @@
                     </select>
                 </div>
                 <div class="col-md-6 form-group">
-                    <label>Adres</label>
-                    <input type="text" name="Adres" class="form-control" placeholder="Adres giriniz" />
+                    <label>Farklı Nokta Teslimat Adresi</label>
+                    <input type="text" name="Adres" class="form-control" placeholder="Adres giriniz" required />
                 </div>
             </div>
-
             <div class="row">
                 <div class="col-md-12 form-group">
                     <label>Üretici Adı</label>
                     @Html.DropDownList("UreticiAdi", (List<SelectListItem>)ViewBag.Ureticiler, "", new { @class = "form-control select2", @id = "ureticiDropdown", required = "required" })
                 </div>
             </div>
-
             <div class="row">
-                <div class="col-md-6 form-group">
-                    <label>Netsis Stok Karşılığı</label>
-                    <select name="NetsisStokKarsiligi" class="form-control">
-                        <option value="">Seçiniz</option>
-                        <option>Netsis Stok 1</option>
-                        <option>Netsis Stok 2</option>
-                        <option>Netsis Stok 3</option>
-                    </select>
-                </div>
-                <div class="col-md-6 form-group">
-                    <label>Alış Fiyatı (Fabrika)</label>
-                    <input type="number" name="AlisFiyati" step="0.01" min="0" class="form-control" id="alisFiyat" placeholder="Alış fiyatı giriniz" required />
+                <div class="col-md-12 form-group">
+                    <label>Tedarikçi Adı </label>
+                    @Html.DropDownList("TuketiciAdi", (List<SelectListItem>)ViewBag.Tuketiciler, "", new { @class = "form-control select2", @id = "tuketiciDropdown", required = "required" })
                 </div>
             </div>
-
             <div class="row">
-                <div class="col-md-6 form-group">
-                    <label>Satış Fiyatı (Fırın)</label>
-                    <input type="number" name="SatisFiyati" step="0.01" min="0" class="form-control" id="satisFiyat" placeholder="Satış fiyatı giriniz" required />
-                </div>
-                <div class="col-md-6 form-group">
-                    <label>Miktar (Çuval)</label>
-                    <input type="number" name="Miktar" step="1" min="0" class="form-control" id="miktar" placeholder="Miktar giriniz" required />
-                </div>
-            </div>
-
-            <div class="row">
-                <div class="col-md-6 form-group">
-                    <label>Vade</label>
-                    <select class="form-control" name="Vade" id="vadeDropdown">
-                        <option value="" disabled selected>Vade seçiniz...</option>
-                        <option value="Peşin">Peşin</option>
-                        <option value="Ocak">Ocak</option>
-                        <option value="Şubat">Şubat</option>
-                        <option value="Mart">Mart</option>
-                        <option value="Nisan">Nisan</option>
-                        <option value="Mayıs">Mayıs</option>
-                        <option value="Haziran">Haziran</option>
-                        <option value="Temmuz">Temmuz</option>
-                        <option value="Ağustos">Ağustos</option>
-                        <option value="Eylül">Eylül</option>
-                        <option value="Ekim">Ekim</option>
-                        <option value="Kasım">Kasım</option>
-                        <option value="Aralık">Aralık</option>
-                    </select>
-                </div>
                 <div class="col-md-6 form-group">
                     <label>Un Firması Stok Adı</label>
-                    <input type="text" name="UnFirmasiStokAdi" class="form-control" placeholder="Stok adı giriniz" />
+                    <input type="text" name="UnFirmasiStokAdi" class="form-control" placeholder="Stok adı giriniz" required />
+                </div>
+                <div class="col-md-6 form-group">
+                    <label>Netsis Stok Kodu Karşılığı</label>
+                    <select name="NetsisStokKarsiligi" class="form-control" required>
+                        <option value="" disabled selected>Seçiniz</option>
+                        <option value="Netsis Stok 1">Netsis Stok 1</option>
+                        <option value="Netsis Stok 2">Netsis Stok 2</option>
+                        <option value="Netsis Stok 3">Netsis Stok 3</option>
+                    </select>
+                </div>
+                 
+            </div>
+             <div class="row">
+                <div class="col-md-4 form-group">
+                    <label>Miktar (Çuval)</label>
+                    <input type="number" name="Miktar" step="1" min="0" class="form-control" id="miktar"
+                      required />
+                </div>
+
+                <div class="col-md-4 form-group">
+                    <label>Alış Fiyatı (Fabrika)</label>
+                    <input type="number" name="AlisFiyati" step="0.01" min="0" class="form-control" id="alisFiyat"
+                          required />
+                </div>
+
+                <div class="col-md-4 form-group">
+                    <label>Satış Fiyatı (Üretici)</label>
+                    <input type="number" name="SatisFiyati" step="0.01" min="0" class="form-control" id="satisFiyat"
+                           required />
                 </div>
             </div>
+             <div class="row">
+                 <div class="col-md-6 form-group">
+                     <label>Vade</label>
+                     <select class="form-control" name="Vade" id="vadeDropdown" required>
+                         <option value="" disabled selected>Vade seçiniz...</option>
+                         <option value="Peşin">Peşin</option>
+                         <option value="Ocak">Ocak</option>
+                         <option value="Şubat">Şubat</option>
+                         <option value="Mart">Mart</option>
+                         <option value="Nisan">Nisan</option>
+                         <option value="Mayıs">Mayıs</option>
+                         <option value="Haziran">Haziran</option>
+                         <option value="Temmuz">Temmuz</option>
+                         <option value="Ağustos">Ağustos</option>
+                         <option value="Eylül">Eylül</option>
+                         <option value="Ekim">Ekim</option>
+                         <option value="Kasım">Kasım</option>
+                         <option value="Aralık">Aralık</option>
+                     </select>
+                 </div>
+                 <div class="col-md-6 form-group">
+                     <label>Not</label>
+                     <input type="text" name="SiparisNotu" class="form-control"  />
+                 </div>
+             </div>
+            <div class="row align-items-start">
+                <div class="col-md-6 form-group">
+                    <label style="font-weight:600;">Nakliye Durumu</label>
+                    <div class="custom-radio-group">
+                        <div class="custom-control custom-radio">
+                            <input type="radio" id="nakliyeYok" name="NakliyeDurumu" class="custom-control-input" value="Yok" checked>
+                            <label class="custom-control-label" for="nakliyeYok" style="cursor:pointer; font-size:1.1rem;">Yok</label>
+                        </div>
+                        <div class="custom-control custom-radio">
+                            <input type="radio" id="nakliyeVar" name="NakliyeDurumu" class="custom-control-input" value="Var">
+                            <label class="custom-control-label" for="nakliyeVar" style="cursor:pointer; font-size:1.1rem;">Var</label>
+                        </div>
+                    </div>
+                    <div id="nakliyeDetayAlani" style="display:none;">
+                        <input type="text" name="NakliyeDetayi" class="form-control" placeholder="KDV Tutar Giriniz..." />
+                    </div>
+                </div>
+                <div class="col-md-6 form-group">
+                    <label style="font-weight:600;">Sipariş Fotoğrafı</label>
 
+               
+                    <input type="file"
+                           name="SiparisFotografi"
+                           id="siparisFoto"
+                           accept="image/*"
+                           class="form-control" />
+
+                 
+                </div>
+            </div>
             <hr />
             <div style="background:#f8f9fa; border-radius:10px; padding:20px; margin-top:15px;">
-                <div class="row">
-                    <div class="col-md-4" style="margin-bottom:15px;">
-                        <label style="font-weight:bold;">Alış Fiyat x Miktar</label>
-                        <div id="alisToplam" style="font-size:20px; color:#b71c1c;">0.00 TL</div>
+                <div class="row text-center">
+                    <div class="col-md-3" style="margin-bottom:15px;">
+                        <label style="font-weight:bold; color:#555;">Alış Fiyat x Miktar</label>
+                        <div id="alisToplam" style="font-size:1.3rem; font-weight:700; color:#b71c1c;">0.00 TL</div>
                     </div>
-                    <div class="col-md-4" style="margin-bottom:15px;">
-                        <label style="font-weight:bold;">Satış Fiyat x Miktar</label>
-                        <div id="satisToplam" style="font-size:20px; color:#b71c1c;">0.00 TL</div>
+                    <div class="col-md-3" style="margin-bottom:15px;">
+                        <label style="font-weight:bold; color:#555;">Satış Fiyat x Miktar</label>
+                        <div id="satisToplam" style="font-size:1.3rem; font-weight:700; color:#b71c1c;">0.00 TL</div>
                     </div>
-                    <div class="col-md-4" style="margin-bottom:15px;">
-                        <label style="font-weight:bold;">Alış Satış Kar Marjı</label>
-                        <div id="karMarji" style="font-size:20px; color:#28a745;">0.00 TL</div>
+                    <div class="col-md-3" style="margin-bottom:15px;">
+                        <label style="font-weight:bold; color:#555;">Alış Satış Kar Oranı</label>
+                        <div id="karMarji" style="font-size:1.3rem; font-weight:700; color:#28a745;">% 0.00</div>
+                    </div>
+                    <div class="col-md-3" style="margin-bottom:15px; border-left: 2px dashed #ddd;">
+                        <label style="font-weight:bold; color:#17a2b8;">Üretici Bakiyesi</label>
+                        <div id="ureticiBakiye" style="font-size:1.3rem; font-weight:700; color:#17a2b8;">0.00 TL</div>
                     </div>
                 </div>
             </div>
-
             <div style="text-align:center; margin-top:30px;">
                 <button type="submit" class="btn btn-danger" style="padding:10px 35px; font-weight:600; border-radius:8px;">
                     Kaydet
                 </button>
             </div>
-
             <div id="basariliBildirim" style="position: fixed; top: -100px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #43a047, #2e7d32); color: #fff; padding: 16px 32px; border-radius: 50px; box-shadow: 0 10px 25px rgba(46, 125, 50, 0.4); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 16px; font-weight: 600; z-index: 9999; display: flex; align-items: center; gap: 12px; transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="20 6 9 17 4 12"></polyline>
@@ -153,15 +192,13 @@
         </form>
     </div>
 </div>
-
 @section scripts {
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
-
     <script>
         $(document).ready(function () {
-            // Select2 Tanımlaması
+            // Üretici Select2 Tanımlaması
             $('#ureticiDropdown').select2({
                 width: '100%',
                 placeholder: "Üretici arayın veya seçin...",
@@ -173,7 +210,19 @@
                 }
             });
 
-            // Hesaplama İşlemi
+            // Tüketici Select2 Tanımlaması
+            $('#tuketiciDropdown').select2({
+                width: '100%',
+                placeholder: "Tüketici arayın veya seçin...",
+                allowClear: true,
+                language: {
+                    noResults: function () {
+                        return "Kayıt bulunamadı";
+                    }
+                }
+            });
+
+            // Hesaplama İşlemi (GÜNCELLENDİ)
             function otomatikHesapla() {
                 var alisFiyati = parseFloat($('#alisFiyat').val()) || 0;
                 var satisFiyati = parseFloat($('#satisFiyat').val()) || 0;
@@ -181,13 +230,22 @@
 
                 var alisToplam = alisFiyati * miktar;
                 var satisToplam = satisFiyati * miktar;
-                var karMarji = satisToplam - alisToplam;
+
+                // YENİ FORMÜL: (Satış / Alış) - 1
+                var karMarji = 0;
+                if (alisFiyati > 0) { // Sıfıra bölünme hatasını önlemek için
+                    karMarji = (satisFiyati / alisFiyati) - 1;
+                }
+
+                // Yüzdelik Orana Çevirme
+                var karMarjiYuzde = karMarji * 100;
 
                 $('#alisToplam').text(alisToplam.toFixed(2) + " TL");
                 $('#satisToplam').text(satisToplam.toFixed(2) + " TL");
 
                 var karDiv = $('#karMarji');
-                karDiv.text(karMarji.toFixed(2) + " TL");
+                // Sonucu Yüzde (%) olarak göster
+                karDiv.text("% " + karMarjiYuzde.toFixed(2));
 
                 if (karMarji < 0) {
                     karDiv.css('color', '#dc3545'); // Zararsa kırmızı
@@ -208,7 +266,7 @@
             var gizliInput = document.getElementById('siparisNoGizli');
 
             gosterInput.value = "Hesaplanıyor...";
-            gizliInput.value = ""; 
+            gizliInput.value = "";
 
             fetch('@Url.Action("SiparisNoHesapla", "SiparisEkrani")?tur=' + encodeURIComponent(secilenTur))
                 .then(response => response.json())
@@ -230,12 +288,52 @@
 
         // Form Submit İşlemi (AJAX)
         document.getElementById('kayitFormu').addEventListener('submit', function(e) {
-            e.preventDefault(); 
+            e.preventDefault(); // Varsayılan gönderimi durdur
+
+            // Üretici Seçim Kontrolü (Select2 özel)
+            var ureticiVal = $('#ureticiDropdown').val();
+            if (!ureticiVal || ureticiVal.trim() === "") {
+                alert("Lütfen bir Üretici Adı seçiniz!");
+                $('#ureticiDropdown').select2('open'); // Listeyi otomatik aç
+                return;
+            }
+
+            // Tüketici Seçim Kontrolü (Select2 özel)
+            var tuketiciVal = $('#tuketiciDropdown').val();
+            if (!tuketiciVal || tuketiciVal.trim() === "") {
+                alert("Lütfen bir Tüketici Adı seçiniz!");
+                $('#tuketiciDropdown').select2('open'); // Listeyi otomatik aç
+                return;
+            }
+
+            // Genel HTML5 Boş Alan Kontrolü (Diğer inputlar için)
+            if (!this.checkValidity()) {
+                this.reportValidity(); // Tarayıcının uyarı baloncuklarını gösterir
+                return;
+            }
+
+            // Nakliye Durumu "Var" ise Detay Zorunluluğu
+            var nakliyeDurum = $('input[name="NakliyeDurumu"]:checked').val();
+            var nakliyeDetay = $('input[name="NakliyeDetayi"]').val().trim();
+            if (nakliyeDurum === 'Var' && nakliyeDetay === '') {
+                alert("Lütfen nakliye detayını (Plaka, Şoför, Firma vb.) eksiksiz giriniz!");
+                $('input[name="NakliyeDetayi"]').focus();
+                return; // Formu göndermeyi iptal et!
+            }
+
+            // FOTOĞRAF KONTROLÜ
+            var fotoInput = document.getElementById('siparisFoto');
+            if (fotoInput.files.length === 0) {
+                alert("Lütfen işlemi kaydetmeden önce sipariş fotoğrafını (makbuz, dekont vb.) yükleyin!");
+                document.getElementById('fileUploadLabel').style.borderColor = "#e53935";
+                document.getElementById('fileUploadLabel').style.backgroundColor = "#ffebee";
+                return; // Formu göndermeyi iptal et!
+            }
 
             var submitButton = this.querySelector('button[type="submit"]');
-            submitButton.disabled = true; 
-            submitButton.innerText = 'Kaydediliyor...'; 
-            submitButton.style.opacity = '0.7'; 
+            submitButton.disabled = true;
+            submitButton.innerText = 'Kaydediliyor...';
+            submitButton.style.opacity = '0.7';
 
             var formData = new FormData(this);
 
@@ -250,7 +348,7 @@
 
                 if (data.basarili) {
                     bildirimMetni.innerText = data.mesaj;
-                    bildirim.style.background = "linear-gradient(135deg, #43a047, #2e7d32)"; 
+                    bildirim.style.background = "linear-gradient(135deg, #43a047, #2e7d32)";
                     bildirim.style.top = '30px';
 
                     setTimeout(function() {
@@ -259,11 +357,11 @@
 
                     setTimeout(function () {
                         window.location.reload();
-                    }, 2500); 
+                    }, 2500);
 
                 } else {
                     bildirimMetni.innerText = data.mesaj;
-                    bildirim.style.background = "linear-gradient(135deg, #e53935, #c62828)"; 
+                    bildirim.style.background = "linear-gradient(135deg, #e53935, #c62828)";
                     bildirim.style.top = '30px';
 
                     submitButton.disabled = false;
@@ -282,5 +380,89 @@
                 alert("Bağlantı hatası oluştu!");
             });
         });
+
+        // Nakliye Radio Button Mantığı
+        $('input[name="NakliyeDurumu"]').on('change', function () {
+            if ($(this).val() === 'Var') {
+                $('#nakliyeDetayAlani').slideDown(300);
+            } else {
+                $('#nakliyeDetayAlani').slideUp(300);
+                $('input[name="NakliyeDetayi"]').val(''); // Yok denirse içini temizle
+            }
+        });
+
+        // Fotoğraf Seçildiğinde Kutu Tasarımını Değiştirme
+        $('#siparisFoto').on('change', function () {
+            var fileName = $(this).val().split('\\').pop();
+            var labelBox = $('#fileUploadLabel');
+            var textSpan = $('#fileNameText');
+            var icon = $('#uploadIcon');
+
+            labelBox.css({
+                'border-color': '',
+                'background-color': ''
+            });
+
+            if (fileName) {
+                textSpan.text(fileName).css('color', '#2e7d32');
+                labelBox.addClass('has-file');
+                icon.removeClass('fa-cloud-upload-alt').addClass('fa-check-circle').css('color', '#2e7d32');
+            } else {
+                textSpan.text('Fotoğraf seçmek için tıklayın').css('color', '#555');
+                labelBox.removeClass('has-file');
+                icon.removeClass('fa-check-circle').addClass('fa-cloud-upload-alt').css('color', '#b71c1c');
+            }
+        });
+
+        // Tüketici Seçildiğinde Bakiyeyi Yakalama
+        $('#ureticiDropdown').on('change', function () {
+
+            var secilenMetin = $("#ureticiDropdown option:selected").text();
+
+            try {
+
+                // 32044001-125000,00| ...
+                var ilkParca = secilenMetin.split("|")[0];
+
+                // 32044001-125000,00
+                var bakiye = ilkParca.split("-")[1];
+
+                $('#ureticiBakiye').text(bakiye + " TL");
+
+            } catch (e) {
+                $('#ureticiBakiye').text("0.00 TL");
+            }
+        });
     </script>
 }
+<style>
+
+    .file-upload-box {
+        border: 2px dashed #b71c1c;
+        border-radius: 12px;
+        padding: 20px;
+        text-align: center;
+        cursor: pointer;
+        background-color: #fafafa;
+        transition: all 0.3s ease;
+        display: block;
+        margin-bottom: 0;
+    }
+
+        .file-upload-box:hover {
+            background-color: #fef0f0;
+            border-color: #d32f2f;
+        }
+
+        .file-upload-box.has-file {
+            border-color: #2e7d32;
+            background-color: #e8f5e9;
+        }
+
+    .custom-radio-group {
+        display: flex;
+        gap: 20px;
+        margin-top: 8px;
+        margin-bottom: 12px;
+    }
+</style>

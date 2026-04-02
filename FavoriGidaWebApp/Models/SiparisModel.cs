@@ -14,6 +14,7 @@ namespace FavoriGidaWebApp.Models
         public string UnSorumlulari { get; set; }
         public string Adres { get; set; }
         public string UreticiAdi { get; set; }
+        public string TuketiciAdi { get; set; }
         public string NetsisStokKarsiligi { get; set; }
         public decimal AlisFiyati { get; set; }
         public decimal SatisFiyati { get; set; }
@@ -27,5 +28,19 @@ namespace FavoriGidaWebApp.Models
         public string SiparisNotu { get; set; }
         // Diğer özelliklerin altına ekle:
         public DateTime? SonDegistirmeTarihi { get; set; }
+
+
+        public string NakliyeDurumu { get; set; }
+        public string NakliyeDetayi { get; set; }
+        public string FotografYolu { get; set; }
+
+
+
+
+        public DateTime? TeslimTarihi { get; set; }
+        public DateTime? FaturaTarihi { get; set; }
+        public string FaturaNo { get; set; }
+        public DateTime? OdemeTarihi { get; set; }
+        public int? TeslimAdedi { get; set; }
     }
 }

@@ -4,338 +4,933 @@
 }
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap4.min.css">
 
 <style>
+    /* Üretici firma kolonu taşma fix */
+    #siparisTablosu td:nth-child(3),
+    #siparisTablosu th:nth-child(3) {
+        max-width: 260px;
+        width: 260px;
+    }
+
+    .firma-main {
+        word-break: break-word;
+        white-space: normal !important;
+        line-height: 1.4;
+    }
+    #siparisTablosu {
+        table-layout: fixed;
+    }
+    :root {
+        --primary: #c62828;
+        --primary-dark: #8e1d1d;
+        --surface: #ffffff;
+        --text: #1f2937;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --success: #16a34a;
+        --info: #0284c7;
+        --warning: #f59e0b;
+        --danger: #dc2626;
+        --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.10);
+        --shadow-md: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    html, body {
+        height: 100%;
+    }
+
     body {
-        background-color: #f4f7f6;
+        background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
         font-family: 'Inter', sans-serif;
+        font-size: 15px;
+        color: var(--text);
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+    }
+
+    .container,
+    .container-fluid,
+    .content-wrapper,
+    .content,
+    .wrapper,
+    .main-content {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    .container-fluid {
+        padding: 28px 28px 24px 28px !important;
+    }
+
+    .siparis-page {
+        width: 100%;
+        margin-top: 70px;
+    }
+
+    .page-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 20px;
+        padding: 22px 24px;
+        border-radius: 22px;
+        background: linear-gradient(135deg, #d32f2f 0%, #9f1f1f 100%);
+        box-shadow: var(--shadow-lg);
+        color: #fff;
+    }
+
+        .page-top h2 {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .page-top p {
+            margin: 6px 0 0 0;
+            color: rgba(255,255,255,0.88);
+            font-size: 0.95rem;
+        }
+
+    #siparisTablosu tbody tr.dropdown-acik {
+        z-index: 9999 !important;
+    }
+
+    .top-badge {
+        background: rgba(255,255,255,0.16);
+        border: 1px solid rgba(255,255,255,0.18);
+        padding: 12px 16px;
+        border-radius: 16px;
+        font-weight: 700;
+        white-space: nowrap;
     }
 
     .card {
-        border: none;
-        border-radius: 15px;
-        overflow: hidden;
+        border: 1px solid rgba(255,255,255,0.45);
+        border-radius: 24px;
+        overflow: visible;
+        background: rgba(255,255,255,0.96);
+        box-shadow: var(--shadow-lg);
     }
 
     .card-header {
-        background: linear-gradient(135deg, #d32f2f 0%, #b71c1c 100%);
-        padding: 1.5rem;
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border-bottom: 1px solid var(--border);
+        padding: 20px 24px;
     }
 
-    /* Tablo Tasarımı */
+        .card-header h4 {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #111827;
+        }
+
+    .card-body {
+        padding: 22px !important;
+        overflow: visible;
+    }
+
+    .table-shell {
+        background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+        border: 1px solid #eef2f7;
+        border-radius: 20px;
+        padding: 16px;
+        overflow: visible;
+    }
+
+    .table-responsive {
+        overflow-x: auto !important;
+        overflow-y: visible !important;
+    }
+
     #siparisTablosu {
-        border-collapse: separate;
-        border-spacing: 0 10px;
-        background-color: transparent !important;
-        border: none !important;
+        width: 100% !important;
+        border-collapse: separate !important;
+        border-spacing: 0 14px !important;
+        margin-top: 10px !important;
+        overflow: visible !important;
     }
 
         #siparisTablosu thead th {
-            background-color: transparent;
-            border: none;
-            color: #555;
-            font-weight: 700;
+            background: #f8fafc;
+            color: #475569;
+            border: none !important;
+            font-weight: 800;
             text-transform: uppercase;
+            letter-spacing: 0.04em;
             font-size: 12px;
-            letter-spacing: 1px;
+            padding: 18px 14px !important;
+            text-align: center;
+            white-space: nowrap;
+            border-bottom: 1px solid #e5e7eb !important;
         }
 
         #siparisTablosu tbody tr {
-            background-color: #ffffff;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
-            border-radius: 10px;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            background: #ffffff;
+            transition: all 0.25s ease;
+            position: relative;
+            z-index: 1;
         }
 
             #siparisTablosu tbody tr:hover {
                 transform: translateY(-3px);
-                box-shadow: 0 8px 25px rgba(0,0,0,0.1);
-                background-color: #fff !important;
+                box-shadow: 0 12px 28px rgba(15, 23, 42, 0.09);
+                z-index: 2;
             }
 
-        #siparisTablosu td {
-            border: none;
-            padding: 1.2rem;
+        #siparisTablosu tbody td {
+            border: none !important;
+            padding: 18px 14px !important;
             vertical-align: middle !important;
+            font-size: 0.97rem;
+            background: #ffffff;
+            white-space: normal;
+            position: relative;
+            overflow: visible !important;
         }
 
-            #siparisTablosu td:first-child {
-                border-radius: 10px 0 0 10px;
+            #siparisTablosu tbody td:first-child {
+                border-top-left-radius: 18px;
+                border-bottom-left-radius: 18px;
             }
 
-            #siparisTablosu td:last-child {
-                border-radius: 0 10px 10px 0;
+            #siparisTablosu tbody td:last-child {
+                border-top-right-radius: 18px;
+                border-bottom-right-radius: 18px;
             }
 
-    /* Custom Elements */
     .sip-no {
-        color: #b71c1c;
+        font-size: 1.08rem !important;
         font-weight: 800;
-        font-size: 1.1rem;
+        color: var(--primary);
     }
 
-    .durum-select {
-        border: 2px solid #eee;
-        border-radius: 10px;
-        font-size: 0.9rem;
-        cursor: pointer;
-        transition: all 0.3s;
-    }
-
-        .durum-select:focus {
-            border-color: #b71c1c;
-            box-shadow: none;
-        }
-
-    .not-input {
-        border: 1px solid #eee;
-        border-radius: 8px;
-        background-color: #fafafa;
-        transition: all 0.3s;
-    }
-
-        .not-input:focus {
-            background-color: #fff;
-            border-color: #b71c1c;
-            box-shadow: 0 0 0 0.2rem rgba(183, 28, 28, 0.1);
-        }
-
-    .btn-kaydet {
-        background: #2e7d32;
-        border: none;
-        color: white;
-        padding: 8px 20px;
-        border-radius: 10px;
-        font-weight: 600;
-        box-shadow: 0 4px 6px rgba(46, 125, 50, 0.2);
-    }
-
-        .btn-kaydet:hover {
-            background: #1b5e20;
-            box-shadow: 0 6px 12px rgba(46, 125, 50, 0.3);
-            transform: scale(1.05);
-        }
-
-    /* Durum Renkleri (Badge Efekti) */
-    .status-badge {
-        padding: 5px 12px;
-        border-radius: 20px;
-        font-size: 12px;
+    .date-main {
+        font-size: 0.98rem;
         font-weight: 700;
+        color: #111827;
+    }
+
+    .firma-main {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #1f2937;
+        line-height: 1.45;
+    }
+
+        .firma-main i {
+            color: #2563eb;
+        }
+
+    .miktar-main {
+        font-size: 1.03rem;
+        font-weight: 800;
+        color: #111827;
+    }
+
+    .price-main {
+        font-size: 0.92rem;
+        color: var(--success);
+        font-weight: 700;
+        margin-top: 4px;
+    }
+
+    .custom-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 7px 12px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        line-height: 1;
+        white-space: nowrap;
+    }
+
+    .badge-tur {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .badge-vade {
+        background: #e0f2fe;
+        color: #075985;
+    }
+
+    .actions-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+        position: relative;
+        overflow: visible !important;
+        z-index: 3;
+    }
+
+    .btn-action {
+        width: 46px;
+        height: 46px;
+        border: none !important;
+        border-radius: 14px !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff !important;
+        font-size: 0.95rem !important;
+        font-weight: 700;
+        text-decoration: none !important;
+        transition: all 0.22s ease;
+        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
+        cursor: pointer;
+    }
+
+        .btn-action:hover {
+            transform: translateY(-2px) scale(1.03);
+            filter: brightness(1.05);
+            color: #fff !important;
+            text-decoration: none !important;
+        }
+
+        .btn-action:focus {
+            outline: none !important;
+        }
+
+    .btn-pdf {
+        background: linear-gradient(135deg, #dc2626, #b91c1c);
+    }
+
+    .btn-xls {
+        background: linear-gradient(135deg, #15803d, #166534);
+    }
+
+    .btn-duzenle {
+        background: linear-gradient(135deg, #06b6d4, #0891b2);
+    }
+
+    .pdf-dropdown {
+        position: relative;
         display: inline-block;
+        z-index: 20;
+    }
+
+        .pdf-dropdown.open {
+            z-index: 9999;
+        }
+
+    .pdf-menu {
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 50%;
+        transform: translateX(-50%);
+        min-width: 140px;
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        box-shadow: 0 16px 35px rgba(15, 23, 42, 0.16);
+        padding: 8px;
+        z-index: 99999;
+        display: none;
+    }
+
+        .pdf-menu.show {
+            display: block;
+            animation: fadeInDown .18s ease;
+        }
+
+        .pdf-menu button {
+            width: 100%;
+            border: none;
+            background: #fff;
+            padding: 10px 12px;
+            border-radius: 10px;
+            text-align: left;
+            font-weight: 700;
+            color: #1f2937;
+            transition: all 0.18s ease;
+            margin-bottom: 4px;
+            cursor: pointer;
+        }
+
+            .pdf-menu button:last-child {
+                margin-bottom: 0;
+            }
+
+            .pdf-menu button:hover {
+                background: #f3f4f6;
+            }
+
+    .dataTables_wrapper .row:first-child {
+        margin-bottom: 14px;
+        align-items: center;
+    }
+
+    .dataTables_wrapper .dataTables_length, .dataTables_wrapper .dataTables_filter {
+        margin-bottom: 12px;
+    }
+
+        .dataTables_wrapper .dataTables_length label, .dataTables_wrapper .dataTables_filter label {
+            font-weight: 700;
+            color: #374151;
+            font-size: 0.92rem;
+        }
+
+        .dataTables_wrapper .dataTables_length select {
+            height: 42px;
+            border-radius: 12px;
+            border: 1px solid #dbe1ea;
+            padding: 0 12px;
+            margin: 0 6px;
+            background: #fff;
+        }
+
+        .dataTables_wrapper .dataTables_filter input {
+            height: 44px;
+            min-width: 260px;
+            border-radius: 999px;
+            border: 1px solid #dbe1ea;
+            padding: 0 16px;
+            margin-left: 10px;
+            background: #fff;
+        }
+
+    .dataTables_wrapper .dataTables_info {
+        color: #6b7280;
+        font-weight: 600;
+        padding-top: 18px;
+    }
+
+    .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+        background: linear-gradient(135deg, #c62828, #9f1f1f) !important;
+        border: none !important;
+        color: #fff !important;
+        border-radius: 10px !important;
+    }
+
+    @@keyframes fadeInDown {
+        from {
+            opacity: 0;
+            transform: translateX(-50%) translateY(-8px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    }
+
+    @@media (max-width: 991px) {
+        .siparis-page {
+            margin-top: 85px;
+        }
+
+        .page-top {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .container-fluid {
+            padding: 14px !important;
+        }
+
+        .siparis-page {
+            margin-top: 90px;
+        }
+
+        .page-top h2 {
+            font-size: 1.4rem;
+        }
+
+        .btn-action {
+            width: 42px;
+            height: 42px;
+        }
     }
 </style>
 
-<div class="container-fluid py-4">
-    <div class="card shadow-lg">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h3 class="text-white mb-0">
-                <i class="fas fa-boxes-stacked mr-2"></i> Sipariş Yönetim Merkezi
-            </h3>
-            <span class="badge badge-light p-2">Toplam: @(Model?.Count ?? 0) Kayıt</span>
+<div class="container-fluid siparis-page">
+    <div class="page-top">
+        <div>
+            <h2><i class="fas fa-boxes-stacked mr-2"></i> Sipariş Yönetimi</h2>
+            <p>Siparişlerinizi yönetin, filtreleyin ve çıktı alın.</p>
         </div>
-
-        <div class="card-body p-4">
-            <table id="siparisTablosu" class="table w-100">
-                <thead>
-                    <tr>
-                        <th>Sipariş Bilgisi</th>
-                        <th>Tarih / Tür</th>
-                        <th>Üretici Firma</th>
-                        <th>Miktar / Fiyat</th>
-                        <th>Durum Yönetimi</th>
-                        <th>Sipariş Notu</th>
-                        <th class="text-center">İşlem</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (Model != null)
-                    {
-                        foreach (var s in Model)
-                        {
-                            <tr id="satir-@s.SiparisNo">
-                                <td>
-                                    <div class="sip-no">@s.SiparisNo</div>
-                                    <small class="text-muted"><i class="far fa-clock mr-1"></i>@(s.SonDegistirmeTarihi.HasValue ? s.SonDegistirmeTarihi.Value.ToString("dd.MM HH:mm") : "İşlem Yok")</small>
-                                </td>
-
-                                <td>
-                                    <div class="font-weight-bold text-dark">@s.SiparisTarihi.ToString("dd.MM.yyyy")</div>
-                                    <span class="badge badge-pill badge-danger mt-1">@s.SiparisTuru</span>
-                                </td>
-                                <td class="text-muted font-weight-bold">
-                                    <i class="fas fa-industry mr-1"></i> @s.UreticiAdi
-                                </td>
-                                <td>
-                                    <div class="text-dark font-weight-bold">@s.Miktar Çuval</div>
-                                    <div class="text-success small font-weight-bold">@s.SatisFiyati.ToString("C2")</div>
-                                </td>
-                                <td>
-                                    <select class="form-control durum-select" id="durum-@s.SiparisNo">
-                                        <option value="Bekliyor" @(s.Durum == "Bekliyor" ? "selected" : "")>⏳ Bekliyor</option>
-                                        <option value="Parası Alındı" @(s.Durum == "Parası Alındı" ? "selected" : "")>💸 Parası Alındı</option>
-                                        <option value="Yolda" @(s.Durum == "Yolda" ? "selected" : "")>🚚 Yolda</option>
-                                        <option value="Tamamlandı" @(s.Durum == "Tamamlandı" ? "selected" : "")>✅ Tamamlandı</option>
-                                        <option value="İptal" @(s.Durum == "İptal" ? "selected" : "")>❌ İptal</option>
-                                    </select>
-                                </td>
-                                <td>
-                                    <input type="text" class="form-control not-input" id="not-@s.SiparisNo" value="@s.SiparisNotu" placeholder="Notunuzu buraya yazın...">
-                                </td>
-                                <td class="text-center">
-                                    <div class="btn-group">
-                                        <button class="btn btn-kaydet" onclick="satirGuncelle('@s.SiparisNo')" title="Kaydet">
-                                            <i class="fas fa-save"></i>
-                                        </button>
-
-                                        <button class="btn btn-info btn-sm ml-1" style="border-radius:10px;" onclick="pdfUret('@s.SiparisNo', 'favori')" title="Favori PDF (Tam Liste)">
-                                            <i class="fas fa-file-pdf"></i> F
-                                        </button>
-
-                                        <button class="btn btn-warning btn-sm ml-1" style="border-radius:10px;" onclick="pdfUret('@s.SiparisNo', 'firin')" title="Fırıncı PDF (Özet)">
-                                            <i class="fas fa-bread-slice"></i> B
-                                        </button>
-                                    </div>
-                                </td>
+        <div class="top-badge">
+            Aktif Sipariş: @(Model?.Count ?? 0)
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">
+            <h4>Sipariş Yönetim Paneli</h4>
+        </div>
+        <div class="card-body">
+            <div class="table-shell">
+                <div class="table-responsive">
+                    <table id="siparisTablosu" class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th style="width: 9%;">Sipariş No</th>
+                                <th style="width: 12%;">Tarih</th>
+                                <th style="width: 27%;">Üretici Firma</th>
+                                <th style="width: 14%;">Miktar / Fiyat</th>
+                                <th style="width: 9%;">Vade</th>
+                                <th style="width: 14%;">Sipariş Durumu</th>
+                                <th style="width: 15%;">İşlemler</th>
                             </tr>
-                        }
-                    }
-                </tbody>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var s in Model)
+                                {
+                                    <tr id="satir-@s.SiparisNo"
+                                        data-bsadi="@s.BSAdi"
+                                        data-unsorumlusu="@s.UnSorumlulari"
+                                        data-adres="@s.Adres"
+                                        data-alisfiyati="@s.AlisFiyati"
+                                        data-netsis="@s.NetsisStokKarsiligi"
+                                        data-stokadi="@s.UnFirmasiStokAdi"
+                                        data-tuketici="@s.TuketiciAdi"
+                                        data-carikod="@(s.UreticiAdi?.Split('-')[0])"
+                                        data-nakliye="@(string.IsNullOrEmpty(s.NakliyeDurumu) ? "Yok" : s.NakliyeDurumu)"
+                                        data-nakliyedetay="@(s.NakliyeDetayi ?? "")"
+                                        data-not="@(s.SiparisNotu ?? "")">
+                                        <td class="text-center">
+                                            <span class="sip-no">#@s.SiparisNo</span>
+                                        </td>
+                                        <td data-order="@s.SiparisTarihi.ToString("yyyyMMdd")">
+                                            <div class="date-main">@s.SiparisTarihi.ToString("dd.MM.yyyy")</div>
+                                        </td>
+                                        <td>
+                                            <div class="firma-main">
+                                                <i class="fas fa-industry mr-1"></i> @s.UreticiAdi
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="miktar-main">@s.Miktar Çuval</div>
+                                            <div class="price-main">@s.SatisFiyati.ToString("N2") TL</div>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="custom-badge badge-vade">@s.Vade</span>
+                                        </td>
+                                        <td>
+                                            @{
+                                                string dClass = "bg-secondary text-white";
+                                                string dText = s.Durum;
+                                                if (s.Durum == "Bekliyor") { dClass = "bg-warning text-dark"; dText = "⏳ Bekliyor"; }
+                                                else if (s.Durum == "Parası Alındı") { dClass = "bg-info text-white"; dText = "💸 Parası Alındı"; }
+                                                else if (s.Durum == "Yolda") { dClass = "bg-secondary text-white"; dText = "🚚 Yolda"; }
+                                                else if (s.Durum == "Tamamlandı") { dClass = "bg-success text-white"; dText = "✅ Tamamlandı"; }
+                                                else if (s.Durum == "İptal") { dClass = "bg-danger text-white"; dText = "❌ İptal"; }
+                                            }
+                                            <div class="custom-badge @dClass" style="width: 100%; font-size: 0.9rem;" data-durum="@s.Durum">
+                                                @dText
+                                            </div>
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="actions-wrap">
+                                                <div class="pdf-dropdown" id="pdf-dropdown-@s.SiparisNo">
+                                                    <button class="btn-action btn-pdf" type="button" onclick="togglePdfMenu('@s.SiparisNo')" title="PDF Seçenekleri">
+                                                        <i class="fas fa-file-pdf"></i>
+                                                    </button>
+                                                    <div class="pdf-menu" id="pdf-menu-@s.SiparisNo">
+                                                        <button type="button" onclick="pdfUret('@s.SiparisNo', 'favori')">FVR ONAY PDF</button>
+                                                        <button type="button" onclick="pdfUret('@s.SiparisNo', 'amb')">UN ONAY PDF</button>
+                                                        <button type="button" onclick="pdfUret('@s.SiparisNo', 'firin')">ÜRETİCİ ONAY PDF</button>
+                                                    </div>
+                                                </div>
+                                                <button class="btn-action btn-xls" onclick="satirExcelIndir('@s.SiparisNo')" title="Excel'e Aktar">
+                                                    <i class="fas fa-file-excel"></i>
+                                                </button>
+                                                <a href="@Url.Action("Duzenle", "Siparisler", new { siparisNo = s.SiparisNo })"
+                                                   class="btn-action btn-duzenle"
+                                                   title="Düzenle">
+                                                    <i class="fas fa-pen"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
                     </table>
                 </div>
+            </div>
+        </div>
     </div>
-</div>
-
-<div id="toastBildirim" style="position: fixed; top: -100px; right: 20px; background: #28a745; color: #fff; padding: 15px 30px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); font-weight: 700; z-index: 9999; transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55); display: flex; align-items: center; gap: 10px;">
-    <i class="fas fa-check-circle fa-lg"></i>
-    <span id="toastMetni">İşlem Başarılı!</span>
 </div>
 
 @section scripts {
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap4.min.js"></script>
-
     <script>
-        $(document).ready(function() {
+        $(document).ready(function () {
             $('#siparisTablosu').DataTable({
-                "language": { "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/tr.json" },
-                "order": [[ 0, "desc" ]],
-                "pageLength": 10,
-                "drawCallback": function() {
-                    $('.dataTables_paginate > .pagination').addClass('pagination-rounded');
+                language: {
+                    url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/tr.json"
+                },
+                order: [[0, "desc"]],
+                autoWidth: false,
+                pageLength: 15,
+                destroy: true,
+                scrollX: true,
+                responsive: false
+            });
+
+            $(document).on('click', function (e) {
+                if (!$(e.target).closest('.pdf-dropdown').length) {
+                    $('.pdf-menu').removeClass('show');
+                    $('.pdf-dropdown').removeClass('open');
+                    $('#siparisTablosu tbody tr').removeClass('dropdown-acik');
                 }
             });
         });
 
-        function satirGuncelle(siparisNo) {
-            var durumDegeri = $('#durum-' + siparisNo).val();
-            var notDegeri = $('#not-' + siparisNo).val();
-            var btn = $('#satir-' + siparisNo + ' .btn-kaydet');
+        function togglePdfMenu(no) {
+            const targetMenu = $('#pdf-menu-' + no);
+            const targetDropdown = $('#pdf-dropdown-' + no);
+            const targetRow = $('#satir-' + no);
+            const isOpen = targetMenu.hasClass('show');
 
-            btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i>');
+            $('.pdf-menu').removeClass('show');
+            $('.pdf-dropdown').removeClass('open');
+            $('#siparisTablosu tbody tr').removeClass('dropdown-acik');
 
-            $.ajax({
-                url: '@Url.Action("Guncelle", "Siparisler")',
-                type: 'POST',
-                data: { siparisNo: siparisNo, durum: durumDegeri, not: notDegeri },
-                success: function(response) {
-                    if (response.basarili) {
-                        var toast = $('#toastBildirim');
-                        $('#toastMetni').text(siparisNo + ' nolu sipariş güncellendi!');
-                        toast.css('top', '30px');
-                        setTimeout(function() { toast.css('top', '-100px'); }, 3000);
-                    } else {
-                        alert("Hata: " + response.mesaj);
-                    }
-                    btn.prop('disabled', false).html('<i class="fas fa-save mr-2"></i> Kaydet');
-                },
-                error: function() {
-                    alert("Sunucuya bağlanırken hata oluştu!");
-                    btn.prop('disabled', false).html('<i class="fas fa-save mr-2"></i> Kaydet');
-                }
-            });
+            if (!isOpen) {
+                targetMenu.addClass('show');
+                targetDropdown.addClass('open');
+                targetRow.addClass('dropdown-acik');
+            }
         }
 
-        //////////////////
+        function satirExcelIndir(no) {
+            const tr = $('#satir-' + no);
+            const veriler = [
+                ["Sipariş Nosu", "Cari Kodu", "Cari İsim", "Stok Kodu", "Stok İsmi", "Sipariş Tarihi", "Sipariş Miktarı", "Teslim Miktarı", "Fark", "Teslim Tarihi", "Teslim Nosu", "Tipi", "İrsaliye Tarihi", "Proje Kodu"],
+                [
+                    no,
+                    tr.attr('data-carikod') || "",
+                    tr.find('td:eq(2)').text().trim(),
+                    tr.attr('data-netsis') || "",
+                    tr.attr('data-stokadi') || "",
+                    tr.find('td:eq(1) .date-main').text().trim(),
+                    tr.find('td:eq(3) .miktar-main').text().trim().replace(' Çuval', ''),
+                    "0,00",
+                    tr.find('td:eq(3) .miktar-main').text().trim().replace(' Çuval', ''),
+                    "",
+                    "",
+                    "",
+                    "",
+                    ""
+                ]
+            ];
+
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(veriler);
+            XLSX.utils.book_append_sheet(wb, ws, "SiparisDetay");
+            XLSX.writeFile(wb, "Siparis_" + no + ".xlsx");
+        }
+
+        function turkceKarakterCevir(text) {
+            // Boşsa artık tire (-) atmayacak, doğrudan boş döndürecek
+            if (!text || text.trim() === "") return "";
+            const h = { "ç": "c", "Ç": "C", "ğ": "g", "Ğ": "G", "ı": "i", "İ": "I", "ö": "o", "Ö": "O", "ş": "s", "Ş": "S", "ü": "u", "Ü": "U" };
+            return text.toString().replace(/[çÇğĞıİöÖşŞüÜ]/g, m => h[m]);
+        }
+
         function pdfUret(siparisNo, tip) {
+            $('.pdf-menu').removeClass('show');
+            $('.pdf-dropdown').removeClass('open');
+
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF();
-
-            // O satırdaki verileri topluyoruz (Tablodaki hücrelerden çekiyoruz)
             const satir = $('#satir-' + siparisNo);
-            const tarih = satir.find('td:eq(1)').text().trim();
-            const tur = satir.find('.badge').text().trim();
-            const uretici = satir.find('td:eq(2)').text().trim();
-            const miktar = satir.find('b').first().text().trim(); // "100 Çuval"
-            const satisFiyati = satir.find('small').text().trim(); // Satış fiyatı
-            const durum = $('#durum-' + siparisNo).val();
-            const not = $('#not-' + siparisNo).val();
 
-            // PDF Başlık Ayarı
-            doc.setFont("helvetica", "bold");
-            doc.setFontSize(18);
-            doc.setTextColor(183, 28, 28); // Kırmızı renk
-            doc.text("FAVORI GIDA - SIPARIS FORMU", 105, 20, { align: "center" });
+            const tarih = satir.find('td:eq(1) .date-main').text().trim();
+            const tur = turkceKarakterCevir(satir.find('td:eq(1) .badge-tur').text().trim());
+            const ureticiFull = turkceKarakterCevir(satir.find('td:eq(2)').text().trim());
+            const miktar = turkceKarakterCevir(satir.find('td:eq(3) .miktar-main').text().trim());
+            const satisFiyati = turkceKarakterCevir(satir.find('td:eq(3) .price-main').text().trim());
+            const vade = turkceKarakterCevir(satir.find('td:eq(4)').text().trim());
+            const durum = turkceKarakterCevir(satir.find('[data-durum]').attr('data-durum') || "Belirtilmedi");
 
-            doc.setFontSize(10);
-            doc.setTextColor(100);
-            doc.text("Siparis No: " + siparisNo, 15, 30);
-            doc.text("Tarih: " + tarih, 15, 35);
-            doc.text("Basim Tarihi: " + new Date().toLocaleString('tr-TR'), 15, 40);
+            // Sipariş Notu
+            const siparisNotu = turkceKarakterCevir(satir.attr('data-not'));
 
-            // Tablo Verilerini Hazırla
-            let sutunlar = [];
-            let veriler = [];
+            const adres = turkceKarakterCevir(satir.attr('data-adres')) || "Adres bilgisi girilmemis";
+            const stokAdi = turkceKarakterCevir(satir.attr('data-stokadi'));
+            const unSorumlusu = turkceKarakterCevir(satir.attr('data-unsorumlusu'));
+            const tuketici = turkceKarakterCevir(satir.attr('data-tuketici')) || "Tuketici belirtilmemis";
+            const netsis = turkceKarakterCevir(satir.attr('data-netsis')) || "-";
 
-            if (tip === 'favori') {
-                // Favori PDF: Her şey var
-                sutunlar = ["Açıklama", "Detay"];
-                veriler = [
-                    ["Sipariş Türü", tur],
-                    ["Üretici Firma", uretici],
-                    ["Miktar", miktar],
-                    ["Satış Fiyatı", satisFiyati],
-                    ["Durum", durum],
-                    ["Özel Not", not || "Yok"]
-                ];
-            } else {
-                // Fırıncı PDF: Kâr marjı, alış vs. gizli
-                sutunlar = ["Sipariş Detayı", "Bilgi"];
-                veriler = [
-                    ["Ürün", tur + " Siparişi"],
-                    ["Miktar", miktar],
-                    ["Birim Fiyat", satisFiyati],
-                    ["Teslimat Adresi", "Kayıtlı Adres"], // İstersen adresi de değişkene atayıp buraya basabilirsin
-                    ["Notlar", not || "-"]
-                ];
+            // Nakliye Verileri ve Ücreti
+            const nakliyeDurumu = satir.attr('data-nakliye') || "";
+            const nakliyeDetayi = satir.attr('data-nakliyedetay') || "";
+            let nakliyeMetni = "Belirtilmedi";
+            let nakliyeTutarRakam = 0;
+
+            if (nakliyeDurumu.toLowerCase() === "var") {
+                nakliyeMetni = "Var" + (nakliyeDetayi.trim() !== "" ? " (" + turkceKarakterCevir(nakliyeDetayi) + ")" : "");
+
+                const olasiRakam = parseFloat(nakliyeDetayi.replace(/\./g, '').replace(',', '.').replace(/[^\d.-]/g, ''));
+                if (!isNaN(olasiRakam)) {
+                    nakliyeTutarRakam = olasiRakam;
+                }
+            } else if (nakliyeDurumu.toLowerCase() === "yok") {
+                nakliyeMetni = "Yok";
+            } else if (nakliyeDurumu !== "") {
+                nakliyeMetni = turkceKarakterCevir(nakliyeDurumu);
             }
 
-            // Tabloyu Oluştur
-            doc.autoTable({
-                startY: 50,
-                head: [sutunlar],
-                body: veriler,
-                theme: 'striped',
-                headStyles: { fillColor: [183, 28, 28] }, // Başlık kırmızı
-                styles: { font: "helvetica", fontSize: 11 }
-            });
+            // FİNANSAL HESAPLAMALAR
+            const miktarRakam = parseFloat(miktar.replace(/[^\d.,]/g, '').replace(',', '.')) || 0;
+            const fiyatRakam = parseFloat(satisFiyati.replace(/\./g, '').replace(',', '.').replace(/[^\d.-]/g, '')) || 0;
+            const matrah = miktarRakam * fiyatRakam;
 
-            // Alt Bilgi
-            let finalY = doc.lastAutoTable.finalY;
-            doc.setFontSize(9);
-            doc.text("Bu belge sistem tarafindan otomatik uretilmistir.", 15, finalY + 10);
+            let kdvOrani = 1;
+            const kdv = matrah * (kdvOrani / 100);
 
+            const genelToplam = matrah + kdv + nakliyeTutarRakam;
+
+            const fmtMatrah = matrah.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TL";
+            const fmtKdv1 = (kdvOrani === 1 ? kdv : 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TL";
+            const fmtKdv8 = (kdvOrani === 8 ? kdv : 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TL";
+            const fmtKdv20 = (kdvOrani === 20 ? kdv : 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TL";
+            const fmtNakliye = nakliyeTutarRakam.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TL";
+            const fmtGenel = genelToplam.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TL";
+
+            var temizUretici = ureticiFull;
+            var ureticiAdres = turkceKarakterCevir(satir.attr('data-adres')) || "Adres girilmemis";
+            var ureticiTel = ""; // istersen ayrıca data-tel eklersin
+
+            // =======================================================
+            // 1. ÜRETİCİ ONAY (FIRIN) PDF TASARIMI
+            // =======================================================
             if (tip === 'firin') {
-                doc.setFont("helvetica", "italic");
-                doc.text("Afiyet olsun - Favori Gida", 15, finalY + 20);
+
+                doc.addImage("/Content/images/download.jpeg", "JPEG", 14, 10, 25, 15);
+
+                doc.setFont("helvetica", "bold").setFontSize(16).setTextColor(0);
+                doc.text("SATIN ALMA SIPARIS FORMU", 105, 15, { align: "center" });
+
+                doc.setFontSize(18);
+                doc.text("FAVORI GIDA SANAYI VE TICARET A.S.", 105, 23, { align: "center" });
+
+                doc.setFontSize(9).setFont("helvetica", "normal");
+                doc.text("SIPARIS TARIHI : " + tarih, 195, 30, { align: "right" });
+                doc.text("SIPARIS NO      : " + siparisNo, 195, 34, { align: "right" });
+
+                doc.setDrawColor(0); doc.setLineWidth(0.3);
+                doc.rect(14, 38, 91, 38);
+                doc.rect(105, 38, 90, 38);
+
+                doc.setFont("helvetica", "bold").setFontSize(8);
+                doc.text("SATICI BILGILERI (MALI URETEN FIRMA)", 16, 42);
+                doc.line(14, 44, 105, 44);
+
+                doc.setFont("helvetica", "normal");
+                let saticiY = 48;
+                var splitSaticiIsim = doc.splitTextToSize(temizUretici, 86);
+                doc.text(splitSaticiIsim, 16, saticiY);
+                saticiY += (splitSaticiIsim.length * 4);
+
+                var splitSaticiAdres = doc.splitTextToSize(ureticiAdres, 86);
+                doc.text(splitSaticiAdres, 16, saticiY);
+                saticiY += (splitSaticiAdres.length * 4) + 1;
+
+                if (ureticiTel) doc.text("Tel: " + ureticiTel, 16, saticiY);
+
+                doc.setFont("helvetica", "bold");
+                doc.text("ALICI BILGILERI (FATURANIN KESILECEGI FIRMA)", 107, 42);
+                doc.line(105, 44, 195, 44);
+
+                doc.setFont("helvetica", "normal");
+                doc.text("FAVORI GIDA SANAYI VE TICARET A.S.", 107, 48);
+                var splitFavoriAdres = doc.splitTextToSize("Fevzi Cakmak Mah. Tevfik Ileri Cad. Kilic Reis Sok. No:1 K:2 D:6 34899 Ust Kaynarca- Pendik / ISTANBUL", 86);
+                doc.text(splitFavoriAdres, 107, 53);
+                doc.text("Tel: 0(216) 491 45 70 - 0(216) 265 17 16", 107, 64);
+                doc.text("VD: Pendik V.NO: 3850589376", 107, 69);
+
+                var tableData = [
+                    [netsis, "", stokAdi, "", miktar.replace("Cuval", "").trim(), satisFiyati, fmtMatrah, tarih]
+                ];
+
+                doc.autoTable({
+                    startY: 80,
+                    head: [["Urun Kodu", "Marka", "Urun Adi", "Barkod", "Miktar\n(KOLI)", "Fiyat", "Tutar", "Teslim Tarihi"]],
+                    body: tableData,
+                    theme: 'plain',
+                    headStyles: { fillColor: [255, 255, 255], textColor: [0], fontStyle: 'bold', lineWidth: 0.3, lineColor: [0] },
+                    bodyStyles: { textColor: [0], lineWidth: 0.3, lineColor: [0], halign: 'center' },
+                    styles: { fontSize: 8, cellPadding: 2 },
+                    columnStyles: { 2: { halign: 'left', cellWidth: 45 } }
+                });
+
+                let finalY = doc.lastAutoTable.finalY + 6;
+
+                doc.setFont("helvetica", "bold").setFontSize(9);
+                doc.text("URUNLERIN TESLIM EDILECEGI ADRES", 15, finalY);
+                doc.line(15, finalY + 1, 105, finalY + 1);
+
+                doc.setFont("helvetica", "bold").setFontSize(8);
+                doc.text("TESLIM YERI :", 15, finalY + 7);
+
+                var splitTuketici = doc.splitTextToSize(tuketici, 70);
+                doc.text(splitTuketici, 36, finalY + 7);
+
+                let adresY = finalY + 7 + (splitTuketici.length * 3.5);
+                doc.setFont("helvetica", "normal");
+                var splitAdres = doc.splitTextToSize(adres, 70);
+                doc.text(splitAdres, 36, adresY);
+
+                let sipNoY = adresY + (splitAdres.length * 3.5) + 3;
+                doc.text("Musteri Siparis No : " + siparisNo, 15, sipNoY);
+
+                // GÜNCELLENEN BRÜT TUTAR, KDV, NAKLİYE BLOĞU (Sola Kaydırıldı, 130 -> 125, : -> 158)
+                doc.setFont("helvetica", "bold").setFontSize(9);
+                doc.text("BRUT TUTAR", 125, finalY); doc.text(":", 158, finalY); doc.text(fmtMatrah, 195, finalY, { align: "right" });
+                doc.text("KDV (%1)", 125, finalY + 5); doc.text(":", 158, finalY + 5); doc.text(fmtKdv1, 195, finalY + 5, { align: "right" });
+                doc.text("KDV (%8)", 125, finalY + 10); doc.text(":", 158, finalY + 10); doc.text(fmtKdv8, 195, finalY + 10, { align: "right" });
+                doc.text("KDV (%20)", 125, finalY + 15); doc.text(":", 158, finalY + 15); doc.text(fmtKdv20, 195, finalY + 15, { align: "right" });
+                doc.text("NAKLIYE UCRETI", 125, finalY + 20); doc.text(":", 158, finalY + 20); doc.text(fmtNakliye, 195, finalY + 20, { align: "right" });
+                doc.text("GENEL TOPLAM", 125, finalY + 25); doc.text(":", 158, finalY + 25); doc.text(fmtGenel, 195, finalY + 25, { align: "right" });
+
+                let sY = (sipNoY > (finalY + 30)) ? sipNoY + 8 : finalY + 35;
+
+                doc.setFont("helvetica", "bold").setFontSize(9);
+                doc.text("TESLIMAT SARTLARI", 15, sY);
+
+                doc.setFont("helvetica", "normal").setFontSize(8);
+                const sartlar = [
+                    "*Yukaridaki siparisler varilan anlasma geregi, ortaya cikan satin alma kosullarinin gecerli olmasi sarti ile verilmistir.",
+                    "*Sevkiyatlar sadece irsaliye ile yapilacaktir. Irsaliyelerde fiyat yer almayacaktir.",
+                    "**Siparis Numarasini Sevk Irsaliyesi Uzerine mutlaka yaziniz.",
+                    "**Urun isimlerinin karsisinda Marka belirtilmektedir. Siparisleri belirtilen Markaya gore teslim ediniz.",
+                    "**Kasa Adet sayisini Sevk Irsaliyesi uzerine mutlaka belirtiniz.",
+                    "**Urun teslim ederken sevk irsaliyesini 4 nusha duzenleyiniz, bir nushasini dagiticiya teslim ediniz bir nushasi sizde kalsin."
+                ];
+
+                sY += 5;
+                sartlar.forEach(s => {
+                    var splitSart = doc.splitTextToSize(s, 180);
+                    doc.text(splitSart, 15, sY);
+                    sY += (splitSart.length * 4);
+                });
+
+                sY += 2;
+                doc.setFont("helvetica", "bold").setTextColor(180, 0, 0);
+                const uyari = "Sevk irsaliyeleri mutlaka, Mali Teslim Eden ve Mali Teslim Alan firmalar tarafindan kaselenmeli, imzalanmali, isim soy isim yazilmalidir. Mali Teslim alan firmanin kasesi, imzasi, Adi ve Soyadi irsaliyenizin uzerinde yok ise irsaliyeniz kabul gormeyecektir.";
+                const splitUyari = doc.splitTextToSize(uyari, 180);
+                doc.text(splitUyari, 15, sY);
+
+                doc.setTextColor(0);
+                sY += (splitUyari.length * 4) + 6;
+
+                if (sY > 260) { doc.addPage(); sY = 20; }
+
+                // VADE / NOT YAZISI TAM İSTEDİĞİN GİBİ OLDU
+                let vadeMetni = "VADE / NOT : " + vade.toUpperCase() + (siparisNotu !== "" ? " / " + siparisNotu.toUpperCase() : "");
+                doc.text(vadeMetni, 15, sY);
+
+                sY += 5;
+                doc.setDrawColor(0); doc.setLineWidth(0.3);
+                doc.rect(15, sY, 60, 25);
+                doc.rect(135, sY, 60, 25);
+
+                doc.setFont("helvetica", "normal").setFontSize(9);
+                doc.text("SIPARIS ALAN", 17, sY + 5);
+                doc.text("ADI SOYADI", 17, sY + 12);
+                doc.text("IMZA", 17, sY + 19);
+
+                doc.text("SIPARIS VEREN", 137, sY + 5);
+                doc.text("ADI SOYADI", 137, sY + 12);
+                doc.text("IMZA", 137, sY + 17);
+                doc.text("KASE", 137, sY + 22);
+
+                doc.save('Siparis_Uretici_Onay_' + siparisNo + '.pdf');
             }
 
-            // Dosyayı İndir
-            doc.save(`Siparis_${siparisNo}_${tip}.pdf`);
+            // =======================================================
+            // 2. FVR VE AMB (DİĞER) İÇİN STANDART TASARIM
+            // =======================================================
+            else {
+                doc.addImage("/Content/images/download.jpeg", "JPEG", 15, 10, 35, 20);
+                doc.setFont("helvetica", "bold").setFontSize(11).setTextColor(0);
+                doc.text("FAVORI GIDA SANAYI VE TICARET A.S.", 55, 15);
+                doc.setFontSize(8).setFont("helvetica", "normal").setTextColor(80);
+                doc.text("FEVZI CAKMAK MAH. CEMAL GURSEL CAD. SOK. NO:1", 55, 20);
+                doc.text("PENDIK / ISTANBUL", 55, 24);
+                doc.text("VD: PENDIK  |  VKN: 3850589376", 55, 28);
+
+                let pdfBaslik = tip === 'favori' ? "FVR ONAY FORMU" : "UN ONAY FORMU";
+                doc.setFontSize(16).setFont("helvetica", "bold").setTextColor(54, 95, 145);
+                doc.text(pdfBaslik, 195, 18, { align: "right" });
+
+                doc.setTextColor(0).setFontSize(9);
+                doc.text("TARIH: " + tarih, 195, 26, { align: "right" });
+                doc.text("NO: " + siparisNo, 195, 31, { align: "right" });
+
+                doc.setDrawColor(200);
+                doc.line(15, 35, 195, 35);
+
+                doc.setFontSize(11).setTextColor(54, 95, 145).setFont("helvetica", "bold");
+                var hitapMetni = "SN. " + temizUretici;
+                var splitHitap = doc.splitTextToSize(hitapMetni, 180);
+                doc.text(splitHitap, 15, 45);
+                var hitapSonrasiY = 45 + (splitHitap.length * 5);
+
+                doc.setFontSize(9).setTextColor(0).setFont("helvetica", "normal");
+                doc.text("Asagida bilgileri bulunan musterimize siparisimizin teslim edilmesini rica ederiz.", 15, hitapSonrasiY);
+
+                var tabloVerisi = [
+                    ["ALICI MUSTERI", tuketici],
+                    ["TESLIMAT ADRESI", adres],
+                    ["URUN / STOK", stokAdi],
+                    ["MIKTAR", miktar],
+                    ["BIRIM FIYAT", satisFiyati],
+                    ["BRUT TUTAR", fmtMatrah],
+                    ["KDV TUTARI", (kdvOrani === 20 ? fmtKdv20 : fmtKdv1)],
+                    ["NAKLIYE UCRETI", fmtNakliye],
+                    ["GENEL TOPLAM", fmtGenel],
+                    ["VADE / NOT", vade + (siparisNotu !== "" ? " / " + siparisNotu : "")],
+                    ["UN SORUMLUSU", unSorumlusu],
+                    ["DURUM", durum]
+                ];
+
+                doc.autoTable({
+                    startY: hitapSonrasiY + 6,
+                    head: [[{ content: 'TESLIMAT VE SIPARIS BILGILERI', colSpan: 2, styles: { halign: 'center', fillColor: [240, 240, 240], textColor: [0] } }]],
+                    body: tabloVerisi,
+                    theme: 'grid',
+                    styles: { fontSize: 9, cellPadding: 3 },
+                    columnStyles: { 0: { fontStyle: 'bold', cellWidth: 45 } }
+                });
+
+                let sonY = doc.lastAutoTable.finalY + 10;
+                doc.setFont("helvetica", "bold").setFontSize(10).text("DIKKAT EDILECEK HUSUSLAR:", 15, sonY);
+                doc.setFont("helvetica", "normal").setFontSize(7.5);
+
+                const maddeler = [
+                    "1. Itirazlarin en gec 2 saat icerisinde yapilmasi gerekmektedir.",
+                    "2. Irsaliye uzerinde siparis numarasi belirtilmelidir.",
+                    "3. Siparis verilen urunler irsaliyede ayri ayri belirtilmelidir.",
+                    "4. Barkodsuz urunlerde sorumluluk firmamiza ait degildir.",
+                    "5. Urunlerin eksiksiz teslim edilmesi gerekmektedir."
+                ];
+
+                maddeler.forEach((m, i) => doc.text(m, 15, sonY + 5 + (i * 4)));
+
+                doc.save('Siparis_' + tip.toUpperCase() + '_' + siparisNo + '.pdf');
+            }
         }
     </script>
 }

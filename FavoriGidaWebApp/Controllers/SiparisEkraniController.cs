@@ -1,34 +1,64 @@
-﻿using System;               // <-- Eksik olan sihirli satır bu
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
 using System.Web.Mvc;
 using System.Data.SqlClient;
 using FavoriGidaWebApp.Models;
+using System.IO;
 
 public class SiparisEkraniController : Controller
 {
+    [HttpGet]
     public ActionResult Index()
     {
         ViewBag.BSList = GetBSList();
         ViewBag.UnSorumlulari = GetUnSorumlulari();
         ViewBag.Ureticiler = GetUreticiler();
+        ViewBag.Tuketiciler = GetTuketiciler();
         return View();
     }
+
     [HttpPost]
-    public ActionResult Index(SiparisModel model)
+    public ActionResult Index(SiparisModel model, HttpPostedFileBase SiparisFotografi)
     {
         if (ModelState.IsValid)
         {
             string connStr = "Data Source=YUSUF;Initial Catalog=FavoriGida;Integrated Security=True;";
+            //string connStr = "Server=RAPOR;Database=FVRRAPORDB_yedek;User Id=DATAUP;Password=dataset01;Encrypt=True;TrustServerCertificate=True;";
 
+            string fotoYolu = null;
+
+            // Fotoğraf yüklendiyse işlemi yap
+            if (SiparisFotografi != null && SiparisFotografi.ContentLength > 0)
+            {
+                // Dosya isimleri çakışmasın diye başına benzersiz bir kod (Guid) ekliyoruz
+                string dosyaAdi = Guid.NewGuid().ToString() + "_" + Path.GetFileName(SiparisFotografi.FileName);
+
+                // DİKKAT: Ağ yolu için Server.MapPath KULLANILMAZ. Doğrudan yolu yazıyoruz.
+                // Başına @ koyuyoruz ki ters slashlar (\) C# tarafında hata vermesin.
+                string klasorYolu = @"C:\fotoyolu\";
+                // Ağda bu klasör yoksa oluşturmayı dener
+                if (!Directory.Exists(klasorYolu))
+                {
+                    Directory.CreateDirectory(klasorYolu);
+                }
+
+                // Dosyayı ağdaki sunucuya kaydet
+                string tamYol = Path.Combine(klasorYolu, dosyaAdi);
+                SiparisFotografi.SaveAs(tamYol);
+
+                // Veritabanına yazılacak yol (İleride resmi çekerken kullanacaksın)
+                //  fotoYolu = @"\\companysrv\YONETIM\YusufFotoYolu\" + dosyaAdi;
+                fotoYolu = @"C:\fotoyolu\" + dosyaAdi;
+            }
             using (SqlConnection con = new SqlConnection(connStr))
             {
                 // Ekrandaki tüm alanları yeni Siparisler tablosuna INSERT ediyoruz
                 string query = @"INSERT INTO Siparisler 
-                                     (SiparisTuru, SiparisNo, SiparisTarihi, BSAdi, UnSorumlulari, Adres, UreticiAdi, NetsisStokKarsiligi, AlisFiyati, SatisFiyati, Miktar, Vade, UnFirmasiStokAdi) 
-                                     VALUES 
-                                     (@SiparisTuru, @SiparisNo, @SiparisTarihi, @BSAdi, @UnSorumlulari, @Adres, @UreticiAdi, @NetsisStokKarsiligi, @AlisFiyati, @SatisFiyati, @Miktar, @Vade, @UnFirmasiStokAdi)";
+                 (SiparisTuru, SiparisNo, SiparisTarihi, BSAdi, UnSorumlulari, Adres, UreticiAdi, TuketiciAdi, NetsisStokKarsiligi, AlisFiyati, SatisFiyati, Miktar, Vade, UnFirmasiStokAdi, NakliyeDurumu, NakliyeDetayi, FotografYolu) 
+                 VALUES 
+                 (@SiparisTuru, @SiparisNo, @SiparisTarihi, @BSAdi, @UnSorumlulari, @Adres, @UreticiAdi, @TuketiciAdi, @NetsisStokKarsiligi, @AlisFiyati, @SatisFiyati, @Miktar, @Vade, @UnFirmasiStokAdi, @NakliyeDurumu, @NakliyeDetayi, @FotografYolu)";
 
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
@@ -46,6 +76,10 @@ public class SiparisEkraniController : Controller
                     cmd.Parameters.AddWithValue("@Miktar", model.Miktar);
                     cmd.Parameters.AddWithValue("@Vade", (object)model.Vade ?? DBNull.Value);
                     cmd.Parameters.AddWithValue("@UnFirmasiStokAdi", (object)model.UnFirmasiStokAdi ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@NakliyeDurumu", (object)model.NakliyeDurumu ?? "Yok");
+                    cmd.Parameters.AddWithValue("@NakliyeDetayi", (object)model.NakliyeDetayi ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@FotografYolu", (object)fotoYolu ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@TuketiciAdi", (object)model.TuketiciAdi ?? DBNull.Value);
 
                     try
                     {
@@ -66,11 +100,13 @@ public class SiparisEkraniController : Controller
 
         return Json(new { basarili = false, mesaj = "Lütfen zorunlu alanları doldurunuz." });
     }
+
     private List<SelectListItem> GetBSList()
     {
         var list = new List<SelectListItem>();
 
         string connStr = "Data Source=YUSUF;Initial Catalog=FavoriGida;Integrated Security=True;";
+        //string connStr = "Server=RAPOR;Database=FVRRAPORDB_yedek;User Id=DATAUP;Password=dataset01;Encrypt=True;TrustServerCertificate=True;";
         using (SqlConnection conn = new SqlConnection(connStr))
         {
             conn.Open();
@@ -100,10 +136,12 @@ public class SiparisEkraniController : Controller
         });
         return list;
     }
+
     private List<SelectListItem> GetUnSorumlulari()
     {
         var list = new List<SelectListItem>();
         string connStr = "Data Source=YUSUF;Initial Catalog=FavoriGida;Integrated Security=True;";
+        //string connStr = "Server=RAPOR;Database=FVRRAPORDB_yedek;User Id=DATAUP;Password=dataset01;Encrypt=True;TrustServerCertificate=True;";
 
         using (SqlConnection conn = new SqlConnection(connStr))
         {
@@ -124,48 +162,15 @@ public class SiparisEkraniController : Controller
             }
         }
 
-        // Insert kısmını sildik, sadece listeyi döndürüyoruz
         return list;
     }
-    //private List<SelectListItem> GetUnSorumlulari()
-    //{
-    //    var list = new List<SelectListItem>();
-
-    //    string connStr = "Data Source=YUSUF;Initial Catalog=FavoriGida;Integrated Security=True;";
-
-    //    using (SqlConnection conn = new SqlConnection(connStr))
-    //    {
-    //        conn.Open();
-
-    //        string query = "SELECT ISIM FROM TBLCARIPLASIYER WHERE ISIM LIKE 'un%'";
-
-    //        using (SqlCommand cmd = new SqlCommand(query, conn))
-    //        using (SqlDataReader reader = cmd.ExecuteReader())
-    //        {
-    //            while (reader.Read())
-    //            {
-    //                list.Add(new SelectListItem
-    //                {
-    //                    Text = reader["ISIM"].ToString()
-    //                });
-    //            }
-    //        }
-    //    }
-    //    list.Insert(0, new SelectListItem
-    //    {
-    //        Text = "Seçiniz",
-    //        Value = "",
-    //        Disabled = true,
-    //        Selected = true
-    //    });
-    //    return list;
-    //}
 
     private List<SelectListItem> GetUreticiler()
     {
         var list = new List<SelectListItem>();
 
         string connStr = "Data Source=YUSUF;Initial Catalog=FavoriGida;Integrated Security=True;";
+        //string connStr = "Server=RAPOR;Database=FVRRAPORDB_yedek;User Id=DATAUP;Password=dataset01;Encrypt=True;TrustServerCertificate=True;";
 
         using (SqlConnection conn = new SqlConnection(connStr))
         {
@@ -180,7 +185,8 @@ public class SiparisEkraniController : Controller
             dbo.TRK(f.CARI_ILCE) AS CARI_ILCE,
             f.CARI_TEL,
             f.VERGI_NUMARASI,
-            t.KT_CARIDURUM
+            t.KT_CARIDURUM,
+            ISNULL(f.BAKIYE, 0) AS BAKIYE -- Bakiyeyi çekiyoruz, boşsa 0 yapıyoruz
         FROM FVR_CARIANA_FVR f
         LEFT JOIN TBLCARISAHATABLOESLEME t 
             ON t.CARI_KOD = f.Expr1
@@ -192,11 +198,16 @@ public class SiparisEkraniController : Controller
             {
                 while (reader.Read())
                 {
-                    string text = $"{reader["CARI_KOD"]}-{reader["CARI_ISIM"]}|{reader["CARI_IL"]}/{reader["CARI_ILCE"]}/{reader["CARI_ADRES"]}|{reader["CARI_TEL"]}";
+                    // 👇 ÜRETİCİ BAKİYESİ BURADA METNE GÖMÜLÜYOR 👇
+                    decimal bakiye = Convert.ToDecimal(reader["BAKIYE"]);
+                    string formatliBakiye = bakiye.ToString("N2");
+
+                    // Bakiye yazısını JavaScript'in okuyabileceği formata getirdik
+                    string text = $"{reader["CARI_KOD"]}-{reader["BAKIYE"]} TL| {reader["CARI_ISIM"]} | {reader["CARI_IL"]}/{reader["CARI_ILCE"]}/{reader["CARI_ADRES"]}";
 
                     list.Add(new SelectListItem
                     {
-                        Value = text,   // ister bunu yap
+                        Value = text,
                         Text = text
                     });
                 }
@@ -211,6 +222,66 @@ public class SiparisEkraniController : Controller
         });
         return list;
     }
+
+    private List<SelectListItem> GetTuketiciler()
+    {
+        var list = new List<SelectListItem>();
+
+        string connStr = "Data Source=YUSUF;Initial Catalog=FavoriGida;Integrated Security=True;";
+        //string connStr = "Server=RAPOR;Database=FVRRAPORDB_yedek;User Id=DATAUP;Password=dataset01;Encrypt=True;TrustServerCertificate=True;";
+
+        using (SqlConnection conn = new SqlConnection(connStr))
+        {
+            conn.Open();
+
+            string query = @"
+        SELECT 
+            f.Expr1 AS CARI_KOD,
+            dbo.TRK(f.CARI_ISIM) AS CARI_ISIM,
+            dbo.TRK(f.CARI_ADRES) AS CARI_ADRES,
+            dbo.TRK(f.CARI_IL) AS CARI_IL,
+            dbo.TRK(f.CARI_ILCE) AS CARI_ILCE,
+            f.CARI_TEL,
+            f.VERGI_NUMARASI,
+            t.KT_CARIDURUM,
+            ISNULL(f.BAKIYE, 0) AS BAKIYE -- Bakiyeyi çekiyoruz, boşsa 0 yapıyoruz
+        FROM FVR_CARIANA_FVR f
+        LEFT JOIN TBLCARISAHATABLOESLEME t 
+            ON t.CARI_KOD = f.Expr1
+        WHERE f.Expr1 LIKE '32044%'
+        ORDER BY f.Expr1";
+
+            using (SqlCommand cmd = new SqlCommand(query, conn))
+            using (SqlDataReader reader = cmd.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    // Tüketici için de format bozulmasın diye ekliyoruz (veya aynı kalabilir, sorun yok)
+                    decimal bakiye = Convert.ToDecimal(reader["BAKIYE"]);
+                    string formatliBakiye = bakiye.ToString("N2");
+
+                    string text = $"{reader["CARI_KOD"]}-{reader["CARI_ISIM"]} |   {reader["CARI_IL"]}/{reader["CARI_ILCE"]}/{reader["CARI_ADRES"]}|{reader["CARI_TEL"]}";
+
+                    list.Add(new SelectListItem
+                    {
+                        Value = text,
+                        Text = text
+                    });
+                }
+            }
+        }
+
+        list.Insert(0, new SelectListItem
+        {
+            Text = "Seçiniz",
+            Value = "",
+            Disabled = true,
+            Selected = true
+        });
+
+        return list;
+    }
+
     [HttpGet]
     public ActionResult SiparisNoHesapla(string tur)
     {
@@ -229,6 +300,7 @@ public class SiparisEkraniController : Controller
         string yeniSiparisNo = prefix + "00000001";
 
         string connStr = "Data Source=YUSUF;Initial Catalog=FavoriGida;Integrated Security=True;";
+        //string connStr = "Server=RAPOR;Database=FVRRAPORDB_yedek;User Id=DATAUP;Password=dataset01;Encrypt=True;TrustServerCertificate=True;";
         using (SqlConnection con = new SqlConnection(connStr))
         {
             // 3. Veritabanından o harfle başlayan EN BÜYÜK (son) sipariş numarasını getiriyoruz
